@@ -1,0 +1,308 @@
+# Sira Mathlab : plateforme de cours et de quiz (FARM)
+
+React + TypeScript + Chakra UI v3 · FastAPI · MongoDB · Redis · Caddy (HTTPS automatique)
+
+## Architecture
+
+```
+Internet ──443──▶ Caddy (conteneur web) ──┬─ /            fichiers du frontend (cache long sur /assets)
+                                          └─ /api/*  ──▶ FastAPI (conteneur api, réseau interne)
+                                                          ├─ MongoDB  (utilisateur limité à sa base)
+                                                          └─ Redis    (sessions, refresh tokens, limitation de débit)
+```
+
+Seul Caddy est exposé. L'API, MongoDB et Redis ne sont joignables que depuis le réseau Docker.
+Frontend et API partagent le même domaine : pas de CORS, et les cookies `httpOnly` fonctionnent
+sans réglage supplémentaire.
+
+```
+.
+├── backend/
+│   ├── app/
+│   │   ├── main.py                 fabrique de l'application (docs désactivées en production)
+│   │   ├── core/                   config, database, redis, security, permissions, lifespan,
+│   │   │                           rate_limit, logging, middleware, errors
+│   │   ├── routes/                 auth, users, courses, modules, lessons, quizzes, questions,
+│   │   │                           attempts, enrollments, progress, certificates, payments, health
+│   │   ├── schemas/                base, auth, user, course, module, lesson, quiz, quiz_attempt,
+│   │   │                           question, enrollment, certificate, payment
+│   │   └── services/               auth, user, course, module, lesson, quiz, question, quiz_grading,
+│   │                               enrollment, progress, lesson_progress, certificate, payment,
+│   │                               + access_service (droits), content_cleanup (cascade), grading (note)
+│   ├── scripts/                    create_admin, migrate_v1, confirm_payment, check_imports
+│   ├── tests/                      tests d'intégration (MongoDB et Redis réels)
+│   └── Dockerfile, requirements*.txt, pyproject.toml
+├── frontend/
+│   ├── src/                        features/ (auth, courses, lessons, quizzes...), components/, app/
+│   └── Dockerfile, Caddyfile, vite.config.ts, tsconfig.json, eslint.config.js, package.json
+├── deploy/mongo/init-app-user.js   crée l'utilisateur MongoDB de l'API
+├── scripts/backup.sh               sauvegarde compressée avec rotation
+├── docker-compose.yml              production
+├── docker-compose.dev.yml          MongoDB + Redis pour le développement
+└── .github/workflows/ci.yml        lint, types, tests, build, images Docker
+```
+
+## Développement
+
+```bash
+docker compose -f docker-compose.dev.yml up -d          # MongoDB + Redis
+cd backend && pip install -r requirements-dev.txt
+cp .env.example .env                                    # puis éditer
+uvicorn app.main:app --reload                           # http://localhost:8000/api/docs
+cd ../frontend && npm ci && npm run dev                 # http://localhost:5173 (proxy /api)
+```
+
+Tests : `./scripts/test_all.sh` lance tout (imports, lint, pytest, API réelle, frontend, build) ;
+`cd backend && pytest` (MongoDB et Redis doivent tourner) · `cd frontend && npm test` pour une partie seulement.
+Le frontend suppose que `src/components/ui/` (généré par `npx @chakra-ui/cli snippet add`)
+est commité dans le dépôt.
+
+## Premier déploiement
+
+Prérequis : un serveur avec Docker, un nom de domaine pointant vers lui, les ports 80 et 443 ouverts.
+
+```bash
+cp .env.example .env && nano .env            # remplir TOUTES les valeurs (voir les commentaires)
+docker compose build
+docker compose up -d mongo redis
+
+# Base existante ? Simulation puis application (e-mails en minuscules, rapport des doublons)
+docker compose run --rm api python -m scripts.migrate_v1
+docker compose run --rm api python -m scripts.migrate_v1 --apply
+
+docker compose up -d
+docker compose exec api python -m scripts.create_admin admin@exemple.com admin
+curl -fsS https://VOTRE_DOMAINE/api/health   # {"status":"ok","mongo":true,"redis":true}
+```
+
+L'inscription publique ne crée que des étudiants : le premier administrateur se crée avec le
+script ci-dessus, puis promeut les formateurs depuis l'interface (Utilisateurs).
+
+Comptes privilégiés, en résumé :
+
+| Besoin | Comment |
+|---|---|
+| Premier administrateur | `python -m scripts.create_admin <email> <nom>` (le mot de passe est saisi sans affichage, ou lu dans `ADMIN_PASSWORD`) |
+| Formateur | la personne s'inscrit normalement, puis un administrateur choisit « Formateur » dans **Utilisateurs** |
+| Mot de passe perdu, sans e-mail configuré | `python -m scripts.set_password <email>` |
+| Promouvoir un compte existant sans interface | `python -m scripts.set_role <email> <student\|instructor\|admin>` |
+
+Un changement de rôle ferme les sessions du compte : la personne se reconnecte pour que le nouveau rôle s'applique.
+
+L'API refuse de démarrer en production si `COOKIE_SECURE` est désactivé, si `ALLOWED_HOSTS` ou
+`CORS_ORIGINS` contient `*`, ou si `REDIS_PASSWORD` est vide.
+
+## Exploitation
+
+| Tâche | Commande |
+|---|---|
+| Logs de l'API (JSON, un événement par ligne) | `docker compose logs -f api` |
+| Mise à jour | `git pull && docker compose build && docker compose up -d` |
+| Sauvegarde | `./scripts/backup.sh` (cron conseillé : chaque nuit) |
+| Restauration | voir le bas de `scripts/backup.sh` |
+| État des services | `docker compose ps` (les healthchecks sont intégrés) |
+
+Chaque requête porte un `X-Request-ID` repris dans les logs : un utilisateur qui signale une erreur
+500 peut vous donner cet identifiant. Testez la restauration d'une sauvegarde AVANT d'en avoir besoin.
+
+## Règles métier implémentées côté serveur
+
+- **Cours** : créé en brouillon (inactif) ; le public ne voit que les cours actifs, le formateur voit aussi les siens,
+  l'administrateur voit tout. Un formateur ne modifie que ses propres cours, modules, leçons, quiz et questions.
+  Un cours qui a des inscrits ne peut pas être supprimé (on le désactive).
+- **Contenu** : la liste des leçons n'expose que titres et durées ; le contenu, les quiz et les questions
+  sont réservés aux inscrits, au formateur propriétaire et aux administrateurs.
+- **Quiz** : correction faite par le serveur (`services/grading.py`), nombre de tentatives limité par
+  `max_attempts`, bonnes réponses jamais envoyées aux étudiants.
+- **Fin de cours** : toutes les leçons terminées ET tous les quiz actifs réussis, alors l'attestation est
+  délivrée automatiquement (numéro `SM-ANNÉE-XXXXXXXX`, vérifiable publiquement sur `/api/certificates/verify/{numéro}`).
+- **Comptes** : le dernier administrateur actif ne peut être ni supprimé, ni rétrogradé, ni désactivé ;
+  désactiver, supprimer ou changer le rôle d'un compte coupe ses sessions.
+
+## Cours « Arithmétique dans ℤ : Terminale C » (prêt à charger)
+
+8 chapitres, 38 leçons, 8 quiz (37 questions). Chaque chapitre suit la structure pédagogique de la plateforme :
+leçons théoriques, exemples résolus pas à pas, exercices corrigés avec indices (facile, moyen, avancé), défis
+Bronze, Argent et Or, quiz auto-corrigé. Le chapitre 8 contient une fiche de méthodes, une étude de cas (clé de contrôle
+d'un ISBN-10) et l'examen final (20 minutes, 2 tentatives, seuil de 70 %).
+
+```bash
+cd backend
+python -m scripts.seed_arithmetique --dry-run                    # contrôle les données, sans base
+python -m scripts.seed_arithmetique prof@exemple.com --publish   # crée et publie le cours
+```
+
+Le compte indiqué doit être formateur ou administrateur. Sans `--publish`, le cours reste en brouillon.
+Les affirmations numériques du cours sont vérifiées par le calcul dans `tests/test_course_math.py`.
+Contenu dans `backend/scripts/data/arithmetique_terminale_c/` (un fichier par chapitre) : les vidéos s'ajoutent
+via le champ `video_url` de chaque leçon, avant le chargement.
+
+## Espace formateur (`/studio`)
+
+Réservé aux formateurs et aux administrateurs (lien « Espace formateur » dans le menu) :
+
+1. **Mes cours** : liste des cours (brouillons compris) et création d'un cours.
+2. **Éditeur de cours** : modification des informations, publication (brouillon ou actif), suppression,
+   puis programme : ajout et suppression de modules, de leçons et de quiz.
+3. **Éditeur de quiz** : réglages (seuil de réussite, tentatives, durée, activation) et questions à choix
+   avec leur bonne réponse (2 à 6 choix, points, explication). Les règles de validation sont les mêmes que
+   côté serveur (`features/studio/validation.ts`, testé dans `validation.test.ts`).
+
+Les modules et les leçons ne se modifient pas après création (le backend n'expose que création et suppression).
+
+## Quiz chronométrés
+
+Si un quiz a une durée (`time_limit`, en minutes), l'étudiant clique d'abord sur « Commencer » : le serveur enregistre
+l'heure limite (`POST /api/attempts/{quiz}/start`). Une remise après l'heure limite (marge réseau de
+`QUIZ_TIME_GRACE_SECONDS`, 15 s par défaut) est refusée et la tentative est comptée. Recharger la page reprend la tentative
+en cours sans remettre le chronomètre à zéro. À la fin du temps, le navigateur envoie d'office les réponses données.
+Sans durée, le quiz fonctionne comme avant.
+
+## E-mails
+
+Vérification d'adresse (à l'inscription, bandeau « Renvoyer l'e-mail »), mot de passe oublié, attestation obtenue et
+paiement confirmé. Les liens sont à usage unique et expirent (48 h pour la vérification, 1 h pour la réinitialisation) ;
+une réinitialisation ferme toutes les sessions.
+
+Configuration (dans `.env`) : `SMTP_HOST`, `SMTP_PORT` (587 STARTTLS ou 465 SSL), `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`.
+`PUBLIC_URL` (https en production) est fixé par `docker-compose.yml` à partir de `DOMAIN`.
+Sans `SMTP_HOST`, rien ne part : en développement l'e-mail, lien compris, s'affiche dans la console d'uvicorn.
+Pour une bonne délivrabilité, configure SPF et DKIM sur le domaine de l'expéditeur chez ton fournisseur d'e-mail.
+
+## Abonnement mensuel
+
+`SUBSCRIPTION_PRICE` (0 = désactivé) et `SUBSCRIPTION_PERIOD_DAYS` (30). Un abonné actif s'inscrit aux cours payants sans les
+acheter ; son accès à ces cours s'arrête à l'expiration et revient au renouvellement. Les cours achetés à l'unité ne sont
+pas concernés. Le paiement suit le même circuit que les cours (voir ci-dessous) : renouveler avant la fin ajoute 30 jours
+à la date d'expiration actuelle.
+
+## Paiement mobile (Orange Money, Moov Money)
+
+Parcours sans prestataire en ligne, utilisable dès maintenant :
+1. Renseigne `ORANGE_MONEY_NUMBER` et/ou `MOOV_MONEY_NUMBER` (numéros marchands) dans `.env`. Sans numéro, un « mobile money » générique est proposé.
+2. L'acheteur choisit son opérateur, voit le montant et le numéro, envoie l'argent, puis saisit la **référence reçue par SMS** et son numéro (page « Mes paiements »). Une référence ne sert qu'une fois.
+3. L'administrateur ouvre **Paiements à confirmer** (`/admin/payments`), compare avec son compte marchand et confirme : l'accès s'ouvre (cours ou abonnement) et l'acheteur reçoit un e-mail.
+
+Avec un agrégateur de paiement (confirmation automatique) : définis `PAYMENT_WEBHOOK_SECRET` (32 caractères ou plus) et fais pointer le prestataire vers `POST /api/payments/webhook`.
+Le corps est du JSON `{"transaction_id": "...", "status": "success" | "failed", "amount": 5000}` ; l'en-tête `X-Signature` contient le HMAC-SHA256 hexadécimal du corps brut avec ce secret. Signature fausse : 401 ; montant différent de celui attendu : 409 ; rejeu : sans effet.
+**Ce format est générique** : chaque prestataire a ses propres champs et son propre mode de signature. Il faut adapter `PaymentWebhook` et `verify_signature` à la documentation du prestataire retenu (je n'en ai pas la spécification).
+
+## Paiements : confirmation manuelle
+
+Sans prestataire en ligne, `POST /api/payments/` crée un paiement « pending » (montant lu dans le prix du cours).
+Quand l'argent est reçu, un administrateur le confirme, ce qui inscrit la personne au cours (ou active/prolonge son abonnement) :
+
+```bash
+docker compose exec api python -m scripts.confirm_payment --list
+docker compose exec api python -m scripts.confirm_payment <payment_id>
+```
+
+La route `POST /api/payments/{id}/confirm` (administrateur) fait la même chose ; pour un prestataire,
+appelle `confirm_payment()` depuis son webhook après avoir vérifié la signature.
+
+## Édition des leçons, formules, indices
+
+- `PUT /lessons/{id}` et `PUT /modules/{id}` : modification par le formateur propriétaire (ou l'admin). Un module ne change pas de cours ; `video_url: null` retire la vidéo.
+- Dans `/studio` : boutons « Modifier » sur chaque module et chaque leçon, avec aperçu du rendu.
+- Contenu des leçons : formules LaTeX `$x^2$` (ligne) et `$$x^2$$` (bloc), rendues par KaTeX. Lignes `Indice 1 : …` dévoilées une à une ; tout ce qui suit `—— SOLUTION ——` est masqué jusqu'au clic (jusqu'au prochain EXERCICE, DÉFI ou EXEMPLE). Les leçons existantes fonctionnent sans changement.
+- Après `git pull` : `cd frontend && npm install` (nouvelle dépendance `katex`).
+
+## Gamification
+
+Le serveur est seul juge : le navigateur n'envoie jamais de points.
+
+| Action | XP |
+|---|---|
+| Leçon terminée | +10 |
+| Quiz réussi (une fois par quiz) | +20 |
+| Chapitre (module) terminé | +100 |
+
+Chaque gain est unique par (utilisateur, type, objet) : refaire une leçon ou un quiz ne rapporte rien de plus.
+
+- Niveaux : Débutant 0, Apprenti 100, Initié 300, Confirmé 700, Expert 1 500, Maître 3 000 XP.
+- Badges (critères choisis par moi, à ajuster dans `gamification_rules.py`) : Premier Pas (1 leçon), Expert des Équations (10 quiz), Maître de l'Algèbre (1 cours terminé), Champion des Défis (3 quiz à 100 %), Persévérant (7 jours actifs), Mathématicien Confirmé (1 500 XP).
+- Classements semaine (depuis lundi, UTC), mois civil et général. Seul le nom d'utilisateur est exposé.
+- API : `GET /gamification/me`, `GET /gamification/leaderboard?period=week|month|all`. Page `/progress`.
+- Non couvert, faute de suivi dans l'application : points vidéo (+15), exercice (+25), défi (+50).
+
+## Cours de mathématiques fournis
+
+| Clé | Cours | Contenu |
+|---|---|---|
+| `arithmetique` | Arithmétique dans ℤ : Terminale C | 8 chapitres, 38 leçons |
+| `algebre` | Algèbre : Terminale C | polynômes, complexes (2 chapitres), suites, matrices 2×2 et 3×3, statistiques, variables aléatoires, lois continues (9 chapitres) |
+| `analyse` | Analyse : Terminale C | limites, dérivation, ln/exp, intégration, équations différentielles, convexité (6 chapitres) |
+| `geometrie` | Géométrie : Terminale C | produit scalaire, transformations, espace, barycentres, droites et cercles, coniques, similitudes directes et indirectes (7 chapitres) |
+| `concours` | Préparation aux concours des grandes écoles scientifiques | inégalités, sommes et récurrences, dénombrement, méthodes, matrices et suites, accroissements finis (6 chapitres) |
+
+Chaque chapitre : leçon, exemples résolus, exercices avec indices et solutions masquées, défis Bronze/Argent, quiz. Formules en LaTeX. Le dernier quiz de chaque cours est un examen final chronométré (2 tentatives, 70 %).
+
+```bash
+cd backend
+python -m scripts.seed_course --dry-run                       # contrôle des données, sans base
+python -m scripts.seed_course all prof@exemple.com --publish  # charge les cinq cours
+python -m scripts.seed_course algebre prof@exemple.com        # un seul, en brouillon
+```
+Relançable sans danger : un cours déjà présent chez ce formateur est ignoré. Les résultats numériques des exercices ont été recalculés à part ; fais relire le contenu par un enseignant avant ouverture au public.
+
+## Hypothèses à vérifier sur tes données
+
+Les services sont écrits pour une base où :
+
+1. `_id` est un `ObjectId` et les références (`module_id`, `course_id`, `user_id`, `quiz_id`...) sont des **chaînes** ;
+2. `lesson_progress` contient un document par `(enrollment_id, lesson_id)` ;
+3. les questions stockent `created_at` en texte ISO (le schéma `QuestionResponse` l'exige).
+
+Si tes données existantes diffèrent (références en `ObjectId`, par exemple), convertis-les avant le premier démarrage.
+Autres points : `PAYMENT_METHODS` (frontend) doit correspondre aux moyens de paiement réels ;
+`bcrypt` est limité à `<5` à cause de passlib (voir requirements).
+
+## Hors périmètre de cette livraison
+
+- Prestataire de paiement en ligne (webhook, remboursement) et écran d'administration des paiements.
+- Prélèvement automatique de l'abonnement (le renouvellement se fait par un nouveau paiement confirmé).
+
+## Liste de contrôle avant ouverture au public
+
+- [ ] `.env` absent de Git (`git log --all -- .env` ne renvoie rien), secrets générés aléatoirement
+- [ ] Tests backend et frontend verts en CI
+- [ ] `docker compose ps` : tous les services « healthy »
+- [ ] HTTPS valide, redirection HTTP vers HTTPS (automatique avec Caddy)
+- [ ] Un compte étudiant ne peut ni créer de cours, ni lire un autre utilisateur (couvert par les tests)
+- [ ] `/api/docs` renvoie 404 en production
+- [ ] Sauvegarde nocturne planifiée ET restauration testée
+- [ ] Pare-feu : seuls 22, 80 et 443 ouverts
+- [ ] Mises à jour de sécurité du serveur et des images (`docker compose pull && build --pull`)
+
+## Mode faible débit (PWA)
+
+- `frontend/public/sw.js` : service worker (production uniquement). Cache d'abord pour `/assets/*`; réseau d'abord (3 s) puis copie locale pour `/api/courses|modules|lessons`. Jamais de cache pour auth, paiements, quiz, progression. Le cache de données est effacé à la déconnexion.
+- Réglage « Économie de données » (pied de page) : vidéos non préchargées. Activé d'office si le navigateur signale Save-Data ou une connexion 2G.
+- Installable sur téléphone (`manifest.webmanifest`). Les icônes PNG 192/512 peuvent être ajoutées pour certains navigateurs.
+
+## Suivi des erreurs par chapitre
+
+`GET /api/gamification/weak-points` : par chapitre, réponses, erreurs, taux d'erreur et questions encore fausses à la dernière tentative, avec les leçons à relire. Affiché dans « Ma progression » (section « À revoir »).
+
+## Espace formateur (`/studio`)
+
+- **Cours** : création, modification, duplication (`POST /courses/{id}/duplicate` : copie en brouillon des chapitres, leçons, quiz et questions, sans inscrits), publication/brouillon, archivage (`PATCH /courses/{id}/archive|unarchive` : retiré du catalogue, données conservées, republication après restauration).
+- **Droits** : un formateur n'accède qu'à ses cours ; un administrateur à tous.
+- **Statistiques** (`/studio/courses/{id}/analytics`) : inscrits, taux d'achèvement, note moyenne, réussite par chapitre, 10 questions les plus ratées (min. 2 réponses) avec lien vers la leçon, résultats par quiz, progression des apprenants (nom d'utilisateur seulement).
+- **Banque de questions** : dans l'éditeur de quiz, copie de questions de vos autres quiz (`/studio/bank`, `.../questions/from-bank`).
+- **Éditeur LaTeX** : barre de symboles (fractions, racines, sommes, intégrales, matrices, indices/solutions) et aperçu en direct ; les quiz affichent aussi les formules.
+- **Générateur d'exercices IA** : définir `ANTHROPIC_API_KEY` (et `AI_MODEL`) côté serveur. Les questions générées sont validées (4 options distinctes, bonne réponse dans les options), présentées en brouillon, et enregistrées seulement après relecture. 20 générations par heure et par IP. Sans clé : fonction désactivée.
+
+## Site vitrine (logo, présentation, blog, témoignages, publicités, contact)
+
+- **Pages publiques** : `/` (accueil), `/about` (présentation, contact, témoignages), `/blog`, `/blog/:slug`, `/contact`.
+- **Administration** (`/admin/site`, admin seulement) : identité et contact (logo, nom, slogan, présentation, e-mail, téléphone, adresse, Facebook, WhatsApp), publicités, articles, témoignages, messages reçus.
+- **Logo** : PNG/JPEG/WebP/SVG ≤ 300 Ko, enregistré dans la base (data URI), aucun stockage de fichiers à gérer.
+- **Publicités** : titre, texte, image et lien en https uniquement (les schémas `javascript:` ou `data:` sont refusés), emplacements « accueil » et « catalogue », ouvertes dans un nouvel onglet avec `rel="sponsored"`.
+- **Blog** : texte avec formules LaTeX (même éditeur que les leçons), brouillon/publié, adresse (slug) générée du titre. Aucun HTML venant du contenu n'est interprété.
+- **Témoignages** : un élève connecté en propose un (un seul), visible seulement après validation par l'admin. L'admin peut aussi en ajouter (avec l'accord de la personne).
+- **Contact** : formulaire public limité à 5 envois par heure et par IP, champ piège anti-robots. Les messages arrivent dans « Messages » ; une copie est envoyée par e-mail à `CONTACT_NOTIFY_EMAIL` (sinon à l'e-mail de contact) si le SMTP est configuré.
+
+## Design system et architecture
+
+Le document « Sira Mathlab : design et architecture complète » décrit personas, parcours, maquettes, système de design et architecture. Le thème est codé dans `frontend/src/theme/index.ts` (palettes `brand` et `xp`, police système, focus visible, animations réduites) et appliqué par `components/ui/provider.tsx`.
