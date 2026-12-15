@@ -39,6 +39,7 @@ const DashHeader = () => {
             {isAuthenticated && (
               <>
                 <NavLink to="/my-learning">Mon apprentissage</NavLink>
+                <NavLink to="/tutoriels">Tutoriels</NavLink>
                 <NavLink to="/progress">Ma progression</NavLink>
                 <NavLink to="/certificates">Certificats</NavLink>
                 <NavLink to="/payments">Paiements</NavLink>

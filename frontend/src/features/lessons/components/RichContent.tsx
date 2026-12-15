@@ -2,7 +2,10 @@ import { useState } from "react"
 import katex from "katex"
 import "katex/dist/katex.min.css"
 import { Box, Button, Stack, Text } from "@chakra-ui/react"
+import { LuExternalLink } from "react-icons/lu"
+import { Link as RouterLink } from "react-router-dom"
 import { parseLesson, splitMath } from "../richContent"
+import { tutorialLabel, tutorialUrl } from "../tutorials"
 
 // strict: "ignore" : une commande inconnue n'écrit rien dans la console ; throwOnError: false :
 // une formule invalide s'affiche en rouge au lieu de casser la page. KaTeX n'exécute pas de script.
@@ -74,12 +77,29 @@ const Solution = ({ text }: { text: string }) => {
   )
 }
 
-/** Affiche le contenu d'une leçon : texte, formules LaTeX, indices et solution à dévoiler. */
+/**
+ * Bouton vers le stepper interactif corrigé qui reprend la méthode de l'exercice (page /tutoriels/…).
+ * Il s'ouvre dans un nouvel onglet : l'élève garde l'exercice, ses indices et la solution sous les yeux.
+ */
+const TutorialLink = ({ path }: { path: string }) => {
+  const url = tutorialUrl(path)
+  if (!url) return null
+  return (
+    <Button asChild size="sm" variant="subtle" colorPalette="teal" alignSelf="start">
+      <RouterLink to={url} target="_blank" rel="noopener" title={tutorialLabel(path)}>
+        Revoir la méthode pas à pas : {tutorialLabel(path)} <LuExternalLink />
+      </RouterLink>
+    </Button>
+  )
+}
+
+/** Affiche le contenu d'une leçon : texte, formules LaTeX, indices, lien vers le stepper et solution à dévoiler. */
 const RichContent = ({ content }: { content: string }) => (
   <Stack gap="3" lineHeight="tall">
     {parseLesson(content).map((block, index) => {
       if (block.type === "hints") return <Hints key={index} hints={block.hints} />
       if (block.type === "solution") return <Solution key={index} text={block.text} />
+      if (block.type === "tutorial") return <TutorialLink key={index} path={block.path} />
       return (
         <Box key={index} whiteSpace="pre-wrap">
           <MathText text={block.text} />

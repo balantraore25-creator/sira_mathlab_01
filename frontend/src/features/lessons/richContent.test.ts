@@ -80,3 +80,31 @@ describe("parseLesson", () => {
     expect(blocks.map((b) => b.type)).toEqual(["text", "solution"])
   })
 })
+
+describe("parseLesson : lien vers le stepper", () => {
+  const exercise = [
+    "EXERCICE 1 · Niveau facile",
+    "Énoncé : 13²⁰²⁵ mod 5.",
+    "Indice 1 : 13 ≡ 3 [5].",
+    "Tutoriel : congruence/periodicite",
+    "—— SOLUTION ——",
+    "3⁴ ≡ 1 [5].",
+  ].join("\n")
+
+  it("place le bouton entre les indices et la solution", () => {
+    const blocks = parseLesson(exercise)
+    expect(blocks.map((b) => b.type)).toEqual(["text", "hints", "tutorial", "solution"])
+    expect(blocks[2]).toEqual({ type: "tutorial", path: "congruence/periodicite" })
+  })
+
+  it("sort la ligne de la solution si elle y a été écrite", () => {
+    const inside = exercise.replace("Tutoriel : congruence/periodicite\n—— SOLUTION ——", "—— SOLUTION ——\nTutoriel : pgcd/bezout")
+    const blocks = parseLesson(inside)
+    expect(blocks.map((b) => b.type)).toEqual(["text", "hints", "tutorial", "solution"])
+    expect(blocks.at(-1)).toEqual({ type: "solution", text: "3⁴ ≡ 1 [5]." })
+  })
+
+  it("ne touche pas les leçons sans ligne « Tutoriel »", () => {
+    expect(parseLesson("Énoncé.\n—— SOLUTION ——\nOK").map((b) => b.type)).toEqual(["text", "solution"])
+  })
+})

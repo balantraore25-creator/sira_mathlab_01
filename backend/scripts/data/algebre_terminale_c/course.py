@@ -2,14 +2,19 @@
 
 from scripts.data.algebre_terminale_c.extra import EXTRA
 from scripts.data.algebre_terminale_c.extra2 import EXTRA2
+from scripts.data.algebre_terminale_c.tutorials import GUIDED_CHAPTERS
 from scripts.data.common import chapter, lesson, quiz, validate_modules
 from scripts.data.common import question as q
+from scripts.data.tutorial_links import apply_tutorials, problems, with_guided
 
 C1 = chapter(
     "Chapitre 1 : Polynômes et équations du second degré",
     "Racines, factorisation, trinôme du second degré, relations entre coefficients et racines.",
     [
-        lesson("1.1 Leçon : polynômes et trinôme du second degré", 25, r"""
+        lesson(
+            "1.1 Leçon : polynômes et trinôme du second degré",
+            25,
+            r"""
 DÉFINITIONS
 Un polynôme P est une expression $P(x)=a_nx^n+\dots+a_1x+a_0$ avec $a_n\neq 0$ ; $n$ est son degré. Un réel $a$ est une racine de P si $P(a)=0$.
 
@@ -30,8 +35,12 @@ Si $\Delta>0$, $ax^2+bx+c$ a le signe de $a$ à l'extérieur des racines et le s
 
 À RETENIR
 Dès qu'une racine « évidente » apparaît (essayer $\pm1,\pm2,\pm3$), on factorise par $(x-a)$ et on se ramène à un degré plus petit.
-"""),
-        lesson("1.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "1.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : résoudre $2x^2-5x-3=0$
 $\Delta=25+24=49$, donc $x=\dfrac{5\pm7}{4}$ : les solutions sont $3$ et $-\dfrac12$.
 Vérification par la somme : $3-\tfrac12=\tfrac52=-\tfrac{b}{a}$ ✓.
@@ -44,8 +53,12 @@ EXEMPLE 2 : factoriser $P(x)=x^3-6x^2+11x-6$
 EXEMPLE 3 : pour quelles valeurs de $m$ l'équation $x^2-2mx+m+2=0$ a-t-elle deux racines réelles distinctes ?
 On utilise le discriminant réduit : $\Delta'=m^2-(m+2)=m^2-m-2=(m-2)(m+1)$.
 Il faut $\Delta'>0$ : $m<-1$ ou $m>2$.
-"""),
-        lesson("1.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "1.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Résoudre $x^2-7x+12=0$.
 Indice 1 : cherchez deux nombres de somme 7 et de produit 12.
@@ -78,16 +91,37 @@ Pour quelles valeurs de $m$ le trinôme $x^2+mx+1$ est-il strictement positif po
 Indice 1 : il faut un discriminant négatif.
 —— SOLUTION ——
 $\Delta=m^2-4<0$ équivaut à $-2<m<2$.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 1 : polynômes et second degré",
         "Racines, discriminant, somme et produit.",
         [
-            q("Quelle est la somme des racines de $2x^2-6x+1=0$ ?", ["3", "-3", "6", "1/2"], "3", "S = −b/a = 6/2 = 3 (Δ = 28 > 0, les racines existent)."),
-            q("Combien de solutions réelles a $x^2-4x+4=0$ ?", ["Une (double)", "Deux distinctes", "Aucune", "Quatre"], "Une (double)", "Δ = 16 − 16 = 0 : racine double x = 2."),
-            q("Si $P(2)=0$, que peut-on affirmer ?", ["(x − 2) divise P(x)", "P(x) = 2", "P est de degré 2", "(x + 2) divise P(x)"], "(x − 2) divise P(x)", "Théorème de factorisation : une racine a donne le facteur (x − a)."),
-            q("Quel est le produit des racines de $3x^2-5x-2=0$ ?", ["-2/3", "2/3", "5/3", "-5/3"], "-2/3", "P = c/a = −2/3."),
+            q(
+                "Quelle est la somme des racines de $2x^2-6x+1=0$ ?",
+                ["3", "-3", "6", "1/2"],
+                "3",
+                "S = −b/a = 6/2 = 3 (Δ = 28 > 0, les racines existent).",
+            ),
+            q(
+                "Combien de solutions réelles a $x^2-4x+4=0$ ?",
+                ["Une (double)", "Deux distinctes", "Aucune", "Quatre"],
+                "Une (double)",
+                "Δ = 16 − 16 = 0 : racine double x = 2.",
+            ),
+            q(
+                "Si $P(2)=0$, que peut-on affirmer ?",
+                ["(x − 2) divise P(x)", "P(x) = 2", "P est de degré 2", "(x + 2) divise P(x)"],
+                "(x − 2) divise P(x)",
+                "Théorème de factorisation : une racine a donne le facteur (x − a).",
+            ),
+            q(
+                "Quel est le produit des racines de $3x^2-5x-2=0$ ?",
+                ["-2/3", "2/3", "5/3", "-5/3"],
+                "-2/3",
+                "P = c/a = −2/3.",
+            ),
         ],
     ),
 )
@@ -96,7 +130,10 @@ C2 = chapter(
     "Chapitre 2 : Nombres complexes (forme algébrique)",
     "Le nombre i, conjugué, module, inverse et équations du second degré à discriminant négatif.",
     [
-        lesson("2.1 Leçon : forme algébrique", 25, r"""
+        lesson(
+            "2.1 Leçon : forme algébrique",
+            25,
+            r"""
 DÉFINITION
 On introduit un nombre $i$ tel que $i^2=-1$. Tout nombre complexe s'écrit de façon unique $z=a+ib$ avec $a,b$ réels : $a=\operatorname{Re}(z)$ est la partie réelle, $b=\operatorname{Im}(z)$ la partie imaginaire.
 
@@ -113,8 +150,12 @@ Si $z\neq0$, $\dfrac1z=\dfrac{\bar z}{|z|^2}$. Pour diviser, on multiplie haut e
 
 ÉQUATION DU SECOND DEGRÉ À COEFFICIENTS RÉELS
 Si $\Delta<0$, l'équation $az^2+bz+c=0$ a deux solutions complexes conjuguées : $z=\dfrac{-b\pm i\sqrt{-\Delta}}{2a}$.
-"""),
-        lesson("2.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "2.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : produit
 $(2+3i)(1-i)=2-2i+3i-3i^2=2+i+3=5+i$.
 
@@ -127,8 +168,12 @@ Vérification : $(-1+2i)^2+2(-1+2i)+5=(1-4i-4)+(-2+4i)+5=0$ ✓.
 
 EXEMPLE 4 : $i^{2026}$
 $2026=4\times506+2$, donc $i^{2026}=i^2=-1$.
-"""),
-        lesson("2.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "2.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Calculer $(1+i)^2$ puis $(1+i)^4$.
 Indice 1 : $(1+i)^2=1+2i+i^2$.
@@ -161,16 +206,32 @@ Indice 1 : posez $z=a+ib$ : $a^2-b^2=3$ et $2ab=4$.
 Indice 2 : utilisez aussi $|z|^2=|3+4i|=5$, soit $a^2+b^2=5$.
 —— SOLUTION ——
 $a^2=4$ et $b^2=1$, avec $ab>0$ : $z=2+i$ ou $z=-2-i$.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 2 : nombres complexes",
         "Calculs sur i, conjugué, module.",
         [
-            q("Que vaut $i^{2026}$ ?", ["-1", "1", "i", "-i"], "-1", "2026 = 4×506 + 2, donc i^2026 = i² = −1."),
-            q("Que vaut $(2+i)(2-i)$ ?", ["5", "3", "4 + 2i", "4 − 1"], "5", "z·z̄ = |z|² = 4 + 1 = 5."),
+            q(
+                "Que vaut $i^{2026}$ ?",
+                ["-1", "1", "i", "-i"],
+                "-1",
+                "2026 = 4×506 + 2, donc i^2026 = i² = −1.",
+            ),
+            q(
+                "Que vaut $(2+i)(2-i)$ ?",
+                ["5", "3", "4 + 2i", "4 − 1"],
+                "5",
+                "z·z̄ = |z|² = 4 + 1 = 5.",
+            ),
             q("Quel est le module de $3+4i$ ?", ["5", "7", "25", "√7"], "5", "√(9 + 16) = 5."),
-            q("Quelles sont les solutions de $z^2+2z+5=0$ ?", ["-1 + 2i et -1 - 2i", "1 + 2i et 1 - 2i", "-1 et -5", "2i et -2i"], "-1 + 2i et -1 - 2i", "Δ = −16 donc z = (−2 ± 4i)/2 = −1 ± 2i."),
+            q(
+                "Quelles sont les solutions de $z^2+2z+5=0$ ?",
+                ["-1 + 2i et -1 - 2i", "1 + 2i et 1 - 2i", "-1 et -5", "2i et -2i"],
+                "-1 + 2i et -1 - 2i",
+                "Δ = −16 donc z = (−2 ± 4i)/2 = −1 ± 2i.",
+            ),
         ],
     ),
 )
@@ -179,7 +240,10 @@ C3 = chapter(
     "Chapitre 3 : Nombres complexes (forme trigonométrique et exponentielle)",
     "Argument, forme polaire, formule de Moivre et racines de l'unité.",
     [
-        lesson("3.1 Leçon : forme trigonométrique", 25, r"""
+        lesson(
+            "3.1 Leçon : forme trigonométrique",
+            25,
+            r"""
 ARGUMENT
 Dans le plan, le point $M$ d'affixe $z\neq0$ est repéré par $r=|z|$ et par un angle $\theta=\arg(z)$ défini à $2\pi$ près :
 $z=r(\cos\theta+i\sin\theta)=r\,e^{i\theta}$.
@@ -195,8 +259,12 @@ $(\cos\theta+i\sin\theta)^n=\cos(n\theta)+i\sin(n\theta)$, pour tout entier $n$.
 
 RACINES $n$-IÈMES DE L'UNITÉ
 Les solutions de $z^n=1$ sont $z_k=e^{2ik\pi/n}$, pour $k=0,1,\dots,n-1$ ; elles forment un polygone régulier. Pour $n=3$ : $1$, $j=e^{2i\pi/3}=-\tfrac12+i\tfrac{\sqrt3}{2}$ et $j^2$, avec $1+j+j^2=0$.
-"""),
-        lesson("3.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "3.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : mettre $1+i$ sous forme exponentielle
 $|1+i|=\sqrt2$ ; $\cos\theta=\frac{1}{\sqrt2}$ et $\sin\theta=\frac1{\sqrt2}$ donnent $\theta=\frac\pi4$. Donc $1+i=\sqrt2\,e^{i\pi/4}$.
 
@@ -205,8 +273,12 @@ $(1+i)^8=(\sqrt2)^8e^{i8\pi/4}=16\,e^{2i\pi}=16$.
 
 EXEMPLE 3 : résoudre $z^3=-8$
 On écrit $-8=8e^{i\pi}$. Les solutions sont $z_k=2e^{i(\pi+2k\pi)/3}$, $k=0,1,2$ : $2e^{i\pi/3}=1+i\sqrt3$, $2e^{i\pi}=-2$ et $2e^{5i\pi/3}=1-i\sqrt3$.
-"""),
-        lesson("3.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "3.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Écrire $-1+i\sqrt3$ sous forme exponentielle.
 Indice 1 : calculez d'abord le module.
@@ -238,16 +310,32 @@ Indice 1 : prenez la partie réelle de $(\cos\theta+i\sin\theta)^3$ (Moivre).
 Indice 2 : développez, puis remplacez $\sin^2\theta$ par $1-\cos^2\theta$.
 —— SOLUTION ——
 $\cos3\theta=\cos^3\theta-3\cos\theta\sin^2\theta=\cos^3\theta-3\cos\theta(1-\cos^2\theta)=4\cos^3\theta-3\cos\theta$.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 3 : forme trigonométrique",
         "Argument, exponentielle, Moivre.",
         [
-            q("Quel est un argument de $i$ ?", ["π/2", "0", "π", "π/4"], "π/2", "i est sur l'axe imaginaire positif : i = e^{iπ/2}."),
-            q("Que vaut $\\left(e^{i\\pi/3}\\right)^3$ ?", ["-1", "1", "i", "-i"], "-1", "e^{iπ} = −1."),
+            q(
+                "Quel est un argument de $i$ ?",
+                ["π/2", "0", "π", "π/4"],
+                "π/2",
+                "i est sur l'axe imaginaire positif : i = e^{iπ/2}.",
+            ),
+            q(
+                "Que vaut $\\left(e^{i\\pi/3}\\right)^3$ ?",
+                ["-1", "1", "i", "-i"],
+                "-1",
+                "e^{iπ} = −1.",
+            ),
             q("Quel est le module de $1+i\\sqrt3$ ?", ["2", "√3", "4", "1"], "2", "√(1 + 3) = 2."),
-            q("Que vaut $\\left(\\cos\\frac\\pi5+i\\sin\\frac\\pi5\\right)^{10}$ ?", ["1", "-1", "i", "0"], "1", "Moivre : cos 2π + i sin 2π = 1."),
+            q(
+                "Que vaut $\\left(\\cos\\frac\\pi5+i\\sin\\frac\\pi5\\right)^{10}$ ?",
+                ["1", "-1", "i", "0"],
+                "1",
+                "Moivre : cos 2π + i sin 2π = 1.",
+            ),
         ],
     ),
 )
@@ -256,7 +344,10 @@ C4 = chapter(
     "Chapitre 4 : Suites numériques et récurrence",
     "Suites arithmétiques et géométriques, raisonnement par récurrence, suites auxiliaires.",
     [
-        lesson("4.1 Leçon : suites et récurrence", 25, r"""
+        lesson(
+            "4.1 Leçon : suites et récurrence",
+            25,
+            r"""
 SUITE ARITHMÉTIQUE de raison $r$ : $u_{n+1}=u_n+r$, donc $u_n=u_0+nr$.
 Somme : $u_0+\dots+u_n=\dfrac{(n+1)(u_0+u_n)}{2}$.
 
@@ -271,8 +362,12 @@ RAISONNEMENT PAR RÉCURRENCE (propriété $\mathcal P(n)$)
 
 SUITE AUXILIAIRE
 Pour $u_{n+1}=au_n+b$ ($a\neq1$), on cherche le point fixe $\ell=a\ell+b$ ; la suite $v_n=u_n-\ell$ est géométrique de raison $a$.
-"""),
-        lesson("4.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "4.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : montrer par récurrence que $1+2+\dots+n=\dfrac{n(n+1)}2$
 Initialisation : pour $n=1$, $1=\frac{1\cdot2}{2}$ ✓.
 Hérédité : si la formule est vraie au rang $n$, alors $1+\dots+n+(n+1)=\frac{n(n+1)}2+(n+1)=\frac{(n+1)(n+2)}{2}$ : c'est la formule au rang $n+1$.
@@ -280,8 +375,12 @@ Hérédité : si la formule est vraie au rang $n$, alors $1+\dots+n+(n+1)=\frac{
 EXEMPLE 2 : $u_0=1$ et $u_{n+1}=2u_n+1$
 Point fixe : $\ell=2\ell+1$ donc $\ell=-1$. Posons $v_n=u_n+1$ : $v_{n+1}=2v_n$, $v_0=2$, donc $v_n=2^{n+1}$ et $u_n=2^{n+1}-1$.
 Vérification : $u_1=3=2^2-1$ ✓.
-"""),
-        lesson("4.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "4.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Suite arithmétique : $u_0=3$, $r=4$. Calculer $u_{10}$ et $u_0+\dots+u_{10}$.
 Indice 1 : $u_{10}=u_0+10r$.
@@ -311,22 +410,51 @@ $u_0=4$ et $u_{n+1}=\dfrac{u_n+2}3$. Exprimer $u_n$ puis donner sa limite.
 Indice 1 : point fixe $\ell=\frac{\ell+2}3$ donc $\ell=1$ ; posez $v_n=u_n-1$.
 —— SOLUTION ——
 $v_{n+1}=\frac{v_n}3$ et $v_0=3$, donc $v_n=3\left(\frac13\right)^n$ et $u_n=1+3^{1-n}$. La limite est 1.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 4 : suites et récurrence",
         "Suites, récurrence, et révision du second degré.",
         [
-            q("Suite arithmétique avec $u_0=5$ et $r=-2$ : que vaut $u_7$ ?", ["-9", "-7", "19", "-11"], "-9", "u_7 = 5 + 7×(−2) = −9."),
-            q("Que vaut $1+2+4+\\dots+2^9$ ?", ["1023", "1024", "511", "2047"], "1023", "(1 − 2^10)/(1 − 2) = 1023."),
-            q("Quelle est la limite de $q^n$ si $|q|<1$ ?", ["0", "1", "+∞", "Aucune limite"], "0", "Une suite géométrique de raison de valeur absolue < 1 tend vers 0."),
-            q("Que vaut $1+2+\\dots+100$ ?", ["5050", "5000", "10100", "4950"], "5050", "100×101/2 = 5050."),
-            q("La somme des racines de $x^2-5x+6=0$ vaut :", ["5", "6", "-5", "1"], "5", "S = −b/a = 5 (racines 2 et 3)."),
+            q(
+                "Suite arithmétique avec $u_0=5$ et $r=-2$ : que vaut $u_7$ ?",
+                ["-9", "-7", "19", "-11"],
+                "-9",
+                "u_7 = 5 + 7×(−2) = −9.",
+            ),
+            q(
+                "Que vaut $1+2+4+\\dots+2^9$ ?",
+                ["1023", "1024", "511", "2047"],
+                "1023",
+                "(1 − 2^10)/(1 − 2) = 1023.",
+            ),
+            q(
+                "Quelle est la limite de $q^n$ si $|q|<1$ ?",
+                ["0", "1", "+∞", "Aucune limite"],
+                "0",
+                "Une suite géométrique de raison de valeur absolue < 1 tend vers 0.",
+            ),
+            q(
+                "Que vaut $1+2+\\dots+100$ ?",
+                ["5050", "5000", "10100", "4950"],
+                "5050",
+                "100×101/2 = 5050.",
+            ),
+            q(
+                "La somme des racines de $x^2-5x+6=0$ vaut :",
+                ["5", "6", "-5", "1"],
+                "5",
+                "S = −b/a = 5 (racines 2 et 3).",
+            ),
         ],
     ),
 )
 
 MODULES = [C1, C2, C3, C4, *EXTRA, *EXTRA2]
+# Boutons « Revoir la méthode pas à pas » vers les exercices guidés de chaque chapitre (tutorials.py)
+TUTORIALS = with_guided(MODULES, {}, GUIDED_CHAPTERS)
+apply_tutorials(MODULES, TUTORIALS)
 TOTAL_MINUTES = sum(x["duration"] for m in MODULES for x in m["lessons"])
 HOURS = round(TOTAL_MINUTES / 60)
 
@@ -355,4 +483,6 @@ Chaque chapitre contient une leçon, des exemples résolus, des exercices avec i
 
 
 def validate() -> list[str]:
-    return validate_modules(MODULES)
+    return validate_modules(MODULES) + problems(
+        [x for m in MODULES for x in m["lessons"]], TUTORIALS
+    )

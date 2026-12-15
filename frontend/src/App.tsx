@@ -5,6 +5,7 @@ import NotFoundPage from "./components/common/NotFoundPage"
 import PageLoader from "./components/common/PageLoader"
 import Layout from "./components/layout/Layout"
 import RequireAuth from "./features/auth/components/RequireAuth"
+import { TUTORIAL_PAGES } from "./features/tutorials/routes"
 
 // Chaque page est chargée à la demande : le bundle initial reste léger
 const LoginPage = lazy(() => import("./features/auth/pages/LoginPage"))
@@ -32,6 +33,7 @@ const UsersPage = lazy(() => import("./features/users/pages/UsersPage"))
 const StudioPage = lazy(() => import("./features/studio/pages/StudioPage"))
 const CourseEditorPage = lazy(() => import("./features/studio/pages/CourseEditorPage"))
 const QuizEditorPage = lazy(() => import("./features/studio/pages/QuizEditorPage"))
+const TutorialsPage = lazy(() => import("./features/tutorials/pages/TutorialsPage"))
 
 const App = () => (
   <ErrorBoundary>
@@ -61,6 +63,11 @@ const App = () => (
             <Route path="certificates" element={<CertificatesPage />} />
             <Route path="progress" element={<ProgressPage />} />
             <Route path="payments" element={<PaymentsPage />} />
+            {/* Tutoriels interactifs pas à pas (steppers d'arithmétique) */}
+            <Route path="tutoriels" element={<TutorialsPage />} />
+            {Object.entries(TUTORIAL_PAGES).map(([path, Page]) => (
+              <Route key={path} path={`tutoriels/${path}`} element={<Page />} />
+            ))}
           </Route>
 
           {/* Formateur et administrateur */}

@@ -8,8 +8,15 @@ from scripts.data.arithmetique_terminale_c.chapitre5 import CHAPITRE as C5
 from scripts.data.arithmetique_terminale_c.chapitre6 import CHAPITRE as C6
 from scripts.data.arithmetique_terminale_c.chapitre7 import CHAPITRE as C7
 from scripts.data.arithmetique_terminale_c.chapitre8 import CHAPITRE as C8
+from scripts.data.arithmetique_terminale_c.tutorials import GUIDED_CHAPTERS, LINKS
+from scripts.data.tutorial_links import apply_tutorials, with_guided
+from scripts.data.tutorial_links import problems as tutorial_problems
 
 MODULES = [C1, C2, C3, C4, C5, C6, C7, C8]
+
+# Boutons « Revoir la méthode pas à pas » : steppers choisis à la main, sinon exercices guidés du chapitre
+TUTORIALS = with_guided(MODULES, LINKS, GUIDED_CHAPTERS)
+apply_tutorials(MODULES, TUTORIALS)
 
 TOTAL_MINUTES = sum(lesson["duration"] for module in MODULES for lesson in module["lessons"])
 HOURS = round(TOTAL_MINUTES / 60)
@@ -76,4 +83,7 @@ def validate() -> list[str]:
             if not q.get("explanation", "").strip():
                 problems.append(f"{quiz['title']} : explication manquante pour « {q['question']} »")
 
+    problems.extend(
+        tutorial_problems([lesson for module in MODULES for lesson in module["lessons"]], TUTORIALS)
+    )
     return problems

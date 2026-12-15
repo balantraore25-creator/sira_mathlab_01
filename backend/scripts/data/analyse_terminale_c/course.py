@@ -1,14 +1,19 @@
 """Cours « Analyse : Terminale C » : limites, dérivation, logarithme/exponentielle, intégration."""
 
 from scripts.data.analyse_terminale_c.extra import EXTRA
+from scripts.data.analyse_terminale_c.tutorials import GUIDED_CHAPTERS
 from scripts.data.common import chapter, lesson, quiz, validate_modules
 from scripts.data.common import question as q
+from scripts.data.tutorial_links import apply_tutorials, problems, with_guided
 
 C1 = chapter(
     "Chapitre 1 : Limites et continuité",
     "Limites en l'infini et en un point, formes indéterminées, asymptotes, théorème des valeurs intermédiaires.",
     [
-        lesson("1.1 Leçon : limites et continuité", 25, r"""
+        lesson(
+            "1.1 Leçon : limites et continuité",
+            25,
+            r"""
 LIMITES USUELLES
 $\lim_{x\to+\infty}\frac1x=0$, $\lim_{x\to0^+}\frac1x=+\infty$, $\lim_{x\to0^-}\frac1x=-\infty$.
 En $\pm\infty$, un polynôme se comporte comme son terme de plus haut degré ; une fraction rationnelle comme le quotient des termes dominants.
@@ -28,8 +33,12 @@ $f$ est continue en $a$ si $\lim_{x\to a}f(x)=f(a)$. Les polynômes, fractions r
 
 THÉORÈME DES VALEURS INTERMÉDIAIRES (TVI)
 Si $f$ est continue sur $[a,b]$, tout réel $k$ compris entre $f(a)$ et $f(b)$ a au moins un antécédent dans $[a,b]$. Si de plus $f$ est strictement monotone, cet antécédent est unique. En particulier, si $f(a)f(b)<0$, l'équation $f(x)=0$ a une solution.
-"""),
-        lesson("1.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "1.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : $\lim_{x\to+\infty}\dfrac{3x^2-x+1}{2x^2+5}$
 On factorise $x^2$ : $\dfrac{x^2(3-\frac1x+\frac1{x^2})}{x^2(2+\frac5{x^2})}\to\dfrac32$.
 
@@ -38,8 +47,12 @@ $\dfrac{x^2-4}{x-2}=x+2$ pour $x\neq2$, donc la limite est 4.
 
 EXEMPLE 3 : TVI
 Montrons que $x^3+x-1=0$ a une unique solution dans $[0,1]$. La fonction $f(x)=x^3+x-1$ est continue, strictement croissante (somme de fonctions croissantes), avec $f(0)=-1<0$ et $f(1)=1>0$. Le TVI donne une unique solution.
-"""),
-        lesson("1.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "1.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Calculer $\lim_{x\to+\infty}\left(\sqrt{x+1}-\sqrt x\right)$.
 Indice 1 : multipliez et divisez par la quantité conjuguée $\sqrt{x+1}+\sqrt x$.
@@ -70,16 +83,42 @@ Montrer que $x^3-3x+1=0$ a trois solutions dans $[-2,2]$.
 Indice 1 : calculez $f(-2),f(0),f(1),f(2)$ pour $f(x)=x^3-3x+1$.
 —— SOLUTION ——
 $f(-2)=-1$, $f(0)=1$, $f(1)=-1$, $f(2)=3$. Les changements de signe donnent une solution dans chacun des intervalles $]-2,0[$, $]0,1[$ et $]1,2[$. Un polynôme de degré 3 a au plus 3 racines : ce sont toutes les solutions.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 1 : limites et continuité",
         "Limites usuelles et TVI.",
         [
-            q("Quelle est la limite de $\\frac{2x+1}{x-3}$ en $+\\infty$ ?", ["2", "0", "+∞", "-3"], "2", "Quotient des termes dominants : 2x/x = 2."),
-            q("Quelle est la limite de $\\frac1x$ quand $x\\to0^+$ ?", ["+∞", "0", "-∞", "1"], "+∞", "Quand x est petit et positif, 1/x est grand et positif."),
-            q("Que vaut $\\lim_{x\\to2}\\frac{x^2-4}{x-2}$ ?", ["4", "0", "2", "n'existe pas"], "4", "Après simplification, x + 2 → 4."),
-            q("Si $f$ est continue sur $[a,b]$ avec $f(a)f(b)<0$, que peut-on affirmer ?", ["f s'annule au moins une fois sur ]a, b[", "f est monotone", "f s'annule exactement une fois", "f est positive"], "f s'annule au moins une fois sur ]a, b[", "C'est le TVI ; l'unicité demande en plus la stricte monotonie."),
+            q(
+                "Quelle est la limite de $\\frac{2x+1}{x-3}$ en $+\\infty$ ?",
+                ["2", "0", "+∞", "-3"],
+                "2",
+                "Quotient des termes dominants : 2x/x = 2.",
+            ),
+            q(
+                "Quelle est la limite de $\\frac1x$ quand $x\\to0^+$ ?",
+                ["+∞", "0", "-∞", "1"],
+                "+∞",
+                "Quand x est petit et positif, 1/x est grand et positif.",
+            ),
+            q(
+                "Que vaut $\\lim_{x\\to2}\\frac{x^2-4}{x-2}$ ?",
+                ["4", "0", "2", "n'existe pas"],
+                "4",
+                "Après simplification, x + 2 → 4.",
+            ),
+            q(
+                "Si $f$ est continue sur $[a,b]$ avec $f(a)f(b)<0$, que peut-on affirmer ?",
+                [
+                    "f s'annule au moins une fois sur ]a, b[",
+                    "f est monotone",
+                    "f s'annule exactement une fois",
+                    "f est positive",
+                ],
+                "f s'annule au moins une fois sur ]a, b[",
+                "C'est le TVI ; l'unicité demande en plus la stricte monotonie.",
+            ),
         ],
     ),
 )
@@ -88,7 +127,10 @@ C2 = chapter(
     "Chapitre 2 : Dérivation et applications",
     "Dérivées usuelles, opérations, tangente, variations, extrema et optimisation.",
     [
-        lesson("2.1 Leçon : dérivation", 25, r"""
+        lesson(
+            "2.1 Leçon : dérivation",
+            25,
+            r"""
 NOMBRE DÉRIVÉ
 $f'(a)=\lim_{h\to0}\dfrac{f(a+h)-f(a)}{h}$ quand cette limite existe. L'équation de la tangente en $a$ est $y=f(a)+f'(a)(x-a)$.
 
@@ -103,8 +145,12 @@ $f'\ge0$ sur un intervalle : $f$ est croissante ; $f'\le0$ : décroissante. Si $
 
 MÉTHODE D'OPTIMISATION
 1. Exprimer la grandeur à optimiser en fonction d'une seule variable. 2. Déterminer l'intervalle de cette variable. 3. Dériver, étudier le signe, conclure.
-"""),
-        lesson("2.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "2.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : variations de $f(x)=x^3-3x+1$
 $f'(x)=3x^2-3=3(x-1)(x+1)$. Donc $f$ croît sur $]-\infty,-1]$, décroît sur $[-1,1]$, croît sur $[1,+\infty[$. Maximum local $f(-1)=3$ et minimum local $f(1)=-1$.
 
@@ -113,8 +159,12 @@ $f(1)=1$, $f'(1)=2$ : $y=1+2(x-1)=2x-1$.
 
 EXEMPLE 3 : optimisation
 Parmi les rectangles de périmètre 20, lequel a l'aire maximale ? Si un côté vaut $x\in]0,10[$, l'autre vaut $10-x$ et $A(x)=x(10-x)$. $A'(x)=10-2x$ s'annule en 5 : c'est un carré de côté 5, d'aire 25.
-"""),
-        lesson("2.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "2.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Dériver $f(x)=\dfrac{2x+1}{x-3}$.
 Indice 1 : formule du quotient avec $u=2x+1$ et $v=x-3$.
@@ -145,16 +195,42 @@ Indice 1 : $V(x)=x(12-2x)^2$ pour $0<x<6$.
 Indice 2 : $V'(x)=(12-2x)(12-6x)$.
 —— SOLUTION ——
 $V'$ s'annule en $x=2$ (et $x=6$, hors de l'intervalle ouvert). V passe de croissante à décroissante en 2 : volume maximal $V(2)=2\times8^2=128\ \text{cm}^3$.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 2 : dérivation",
         "Dérivées, tangentes, variations.",
         [
-            q("Quelle est la dérivée de $x^3$ ?", ["3x²", "x²", "3x", "x⁴/4"], "3x²", "(x^n)' = n x^{n−1}."),
-            q("Quelle est la dérivée de $\\frac1x$ ?", ["-1/x²", "1/x²", "ln x", "-1/x"], "-1/x²", "Formule usuelle."),
-            q("Si $f'$ s'annule en $a$ en passant de positive à négative, $f$ a en $a$ :", ["un maximum local", "un minimum local", "un point d'inflexion obligatoire", "une asymptote"], "un maximum local", "f croît puis décroît."),
-            q("Quelle est la dérivée de $\\sin x$ ?", ["cos x", "-cos x", "-sin x", "tan x"], "cos x", "Formule usuelle."),
+            q(
+                "Quelle est la dérivée de $x^3$ ?",
+                ["3x²", "x²", "3x", "x⁴/4"],
+                "3x²",
+                "(x^n)' = n x^{n−1}.",
+            ),
+            q(
+                "Quelle est la dérivée de $\\frac1x$ ?",
+                ["-1/x²", "1/x²", "ln x", "-1/x"],
+                "-1/x²",
+                "Formule usuelle.",
+            ),
+            q(
+                "Si $f'$ s'annule en $a$ en passant de positive à négative, $f$ a en $a$ :",
+                [
+                    "un maximum local",
+                    "un minimum local",
+                    "un point d'inflexion obligatoire",
+                    "une asymptote",
+                ],
+                "un maximum local",
+                "f croît puis décroît.",
+            ),
+            q(
+                "Quelle est la dérivée de $\\sin x$ ?",
+                ["cos x", "-cos x", "-sin x", "tan x"],
+                "cos x",
+                "Formule usuelle.",
+            ),
         ],
     ),
 )
@@ -163,7 +239,10 @@ C3 = chapter(
     "Chapitre 3 : Logarithme et exponentielle",
     "Propriétés algébriques, dérivées, limites de référence, équations et inéquations.",
     [
-        lesson("3.1 Leçon : ln et exp", 25, r"""
+        lesson(
+            "3.1 Leçon : ln et exp",
+            25,
+            r"""
 LOGARITHME NÉPÉRIEN (défini sur $]0,+\infty[$)
 $\ln(ab)=\ln a+\ln b$, $\ln\frac ab=\ln a-\ln b$, $\ln(a^n)=n\ln a$, $\ln1=0$, $\ln e=1$.
 $(\ln x)'=\frac1x$ : $\ln$ est strictement croissante.
@@ -178,8 +257,12 @@ $\lim_{x\to+\infty}\frac{\ln x}{x}=0$, $\lim_{x\to0^+}x\ln x=0$, $\lim_{x\to+\in
 
 ÉQUATIONS
 $e^a=e^b\iff a=b$ ; $\ln a=\ln b\iff a=b$ (avec $a,b>0$). Pour résoudre, on pense d'abord au domaine de définition.
-"""),
-        lesson("3.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "3.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : $e^{2x}-3e^x+2=0$
 On pose $X=e^x>0$ : $X^2-3X+2=0$, donc $X=1$ ou $X=2$, soit $x=0$ ou $x=\ln2$.
 
@@ -188,8 +271,12 @@ Domaine : $x>1$. L'équation devient $\ln(x^2-1)=\ln3$, donc $x^2=4$. Comme $x>1
 
 EXEMPLE 3 : extremum de $f(x)=xe^{-x}$
 $f'(x)=e^{-x}-xe^{-x}=(1-x)e^{-x}$. Le signe est celui de $1-x$ : maximum en $x=1$, valeur $\frac1e$.
-"""),
-        lesson("3.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "3.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Résoudre $e^x>5$.
 Indice 1 : composez par $\ln$, strictement croissante.
@@ -219,16 +306,37 @@ Montrer que $\ln x\le x-1$ pour tout $x>0$.
 Indice 1 : étudiez $g(x)=x-1-\ln x$.
 —— SOLUTION ——
 $g'(x)=1-\frac1x$ s'annule en 1 en passant de − à + : $g$ a un minimum $g(1)=0$, donc $g\ge0$.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 3 : logarithme et exponentielle",
         "Propriétés, dérivées, limites.",
         [
-            q("Que vaut $\\ln(ab)$ pour $a,b>0$ ?", ["ln a + ln b", "ln a × ln b", "ln a − ln b", "a ln b"], "ln a + ln b", "Propriété fondamentale du logarithme."),
-            q("Que vaut $e^{\\ln5}$ ?", ["5", "e⁵", "ln 5", "1"], "5", "exp et ln sont réciproques sur ]0, +∞[."),
-            q("Quelle est la dérivée de $e^{2x}$ ?", ["2e^{2x}", "e^{2x}", "2xe^{2x}", "e^{2}"], "2e^{2x}", "(e^u)' = u' e^u avec u = 2x."),
-            q("Que vaut $\\lim_{x\\to+\\infty}\\frac{\\ln x}{x}$ ?", ["0", "1", "+∞", "-∞"], "0", "Croissances comparées : x l'emporte sur ln x."),
+            q(
+                "Que vaut $\\ln(ab)$ pour $a,b>0$ ?",
+                ["ln a + ln b", "ln a × ln b", "ln a − ln b", "a ln b"],
+                "ln a + ln b",
+                "Propriété fondamentale du logarithme.",
+            ),
+            q(
+                "Que vaut $e^{\\ln5}$ ?",
+                ["5", "e⁵", "ln 5", "1"],
+                "5",
+                "exp et ln sont réciproques sur ]0, +∞[.",
+            ),
+            q(
+                "Quelle est la dérivée de $e^{2x}$ ?",
+                ["2e^{2x}", "e^{2x}", "2xe^{2x}", "e^{2}"],
+                "2e^{2x}",
+                "(e^u)' = u' e^u avec u = 2x.",
+            ),
+            q(
+                "Que vaut $\\lim_{x\\to+\\infty}\\frac{\\ln x}{x}$ ?",
+                ["0", "1", "+∞", "-∞"],
+                "0",
+                "Croissances comparées : x l'emporte sur ln x.",
+            ),
         ],
     ),
 )
@@ -237,7 +345,10 @@ C4 = chapter(
     "Chapitre 4 : Intégration",
     "Primitives, intégrale, aires, intégration par parties et valeur moyenne.",
     [
-        lesson("4.1 Leçon : primitives et intégrales", 25, r"""
+        lesson(
+            "4.1 Leçon : primitives et intégrales",
+            25,
+            r"""
 PRIMITIVES USUELLES (à une constante près)
 $x^n\to\frac{x^{n+1}}{n+1}$ ($n\neq-1$), $\frac1x\to\ln x$ ($x>0$), $e^x\to e^x$, $\cos x\to\sin x$, $\sin x\to-\cos x$.
 
@@ -253,8 +364,12 @@ INTÉGRATION PAR PARTIES
 $\int_a^bu'v=\big[uv\big]_a^b-\int_a^buv'$.
 
 VALEUR MOYENNE de $f$ sur $[a,b]$ : $\dfrac1{b-a}\int_a^bf(x)\,dx$.
-"""),
-        lesson("4.2 Exemples résolus pas à pas", 20, r"""
+""",
+        ),
+        lesson(
+            "4.2 Exemples résolus pas à pas",
+            20,
+            r"""
 EXEMPLE 1 : $\int_0^1(x^2+1)\,dx=\left[\frac{x^3}3+x\right]_0^1=\frac43$.
 
 EXEMPLE 2 : aire entre $y=x$ et $y=x^2$ sur $[0,1]$
@@ -262,8 +377,12 @@ Sur $[0,1]$, $x\ge x^2$ : aire $=\int_0^1(x-x^2)\,dx=\frac12-\frac13=\frac16$.
 
 EXEMPLE 3 : $\int_0^1xe^x\,dx$ par parties
 On prend $u'=e^x$ et $v=x$ : $\big[xe^x\big]_0^1-\int_0^1e^x\,dx=e-(e-1)=1$.
-"""),
-        lesson("4.3 Exercices corrigés et défis", 35, r"""
+""",
+        ),
+        lesson(
+            "4.3 Exercices corrigés et défis",
+            35,
+            r"""
 EXERCICE 1 · Niveau facile
 Calculer $\int_0^2(3x^2-2x)\,dx$.
 Indice 1 : une primitive est $x^3-x^2$.
@@ -294,7 +413,8 @@ Aire du domaine limité par $y=2x$ et $y=x^2$.
 Indice 1 : les courbes se coupent en $x=0$ et $x=2$ ; $2x\ge x^2$ entre les deux.
 —— SOLUTION ——
 $\int_0^2(2x-x^2)dx=4-\frac83=\frac43$.
-"""),
+""",
+        ),
     ],
     quiz(
         "Quiz du chapitre 4 : intégration",
@@ -302,14 +422,32 @@ $\int_0^2(2x-x^2)dx=4-\frac83=\frac43$.
         [
             q("Quelle est une primitive de $2x$ ?", ["x²", "2", "x", "2x²"], "x²", "(x²)' = 2x."),
             q("Que vaut $\\int_0^13x^2\\,dx$ ?", ["1", "3", "0", "1/3"], "1", "[x³]₀¹ = 1."),
-            q("Que vaut $\\int_0^\\pi\\cos x\\,dx$ ?", ["0", "1", "2", "-2"], "0", "[sin x]₀^π = 0."),
-            q("Quelle est une primitive de $\\frac1x$ sur $]0,+\\infty[$ ?", ["ln x", "1/x²", "x ln x", "−1/x"], "ln x", "(ln x)' = 1/x."),
-            q("Que vaut $\\int_a^af(x)\\,dx$ ?", ["0", "f(a)", "a", "1"], "0", "Intervalle de longueur nulle."),
+            q(
+                "Que vaut $\\int_0^\\pi\\cos x\\,dx$ ?",
+                ["0", "1", "2", "-2"],
+                "0",
+                "[sin x]₀^π = 0.",
+            ),
+            q(
+                "Quelle est une primitive de $\\frac1x$ sur $]0,+\\infty[$ ?",
+                ["ln x", "1/x²", "x ln x", "−1/x"],
+                "ln x",
+                "(ln x)' = 1/x.",
+            ),
+            q(
+                "Que vaut $\\int_a^af(x)\\,dx$ ?",
+                ["0", "f(a)", "a", "1"],
+                "0",
+                "Intervalle de longueur nulle.",
+            ),
         ],
     ),
 )
 
 MODULES = [C1, C2, C3, C4, *EXTRA]
+# Boutons « Revoir la méthode pas à pas » vers les exercices guidés de chaque chapitre (tutorials.py)
+TUTORIALS = with_guided(MODULES, {}, GUIDED_CHAPTERS)
+apply_tutorials(MODULES, TUTORIALS)
 TOTAL_MINUTES = sum(x["duration"] for m in MODULES for x in m["lessons"])
 HOURS = round(TOTAL_MINUTES / 60)
 
@@ -335,4 +473,6 @@ Chaque chapitre contient une leçon, des exemples résolus, des exercices avec i
 
 
 def validate() -> list[str]:
-    return validate_modules(MODULES)
+    return validate_modules(MODULES) + problems(
+        [x for m in MODULES for x in m["lessons"]], TUTORIALS
+    )

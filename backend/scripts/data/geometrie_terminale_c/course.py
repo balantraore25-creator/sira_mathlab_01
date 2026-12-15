@@ -4,6 +4,8 @@ from scripts.data.common import chapter, lesson, quiz, validate_modules
 from scripts.data.common import question as q
 from scripts.data.geometrie_terminale_c.extra import EXTRA
 from scripts.data.geometrie_terminale_c.extra2 import EXTRA2
+from scripts.data.geometrie_terminale_c.tutorials import GUIDED_CHAPTERS, LINKS
+from scripts.data.tutorial_links import apply_tutorials, problems, with_guided
 
 C1 = chapter(
     "Chapitre 1 : Produit scalaire dans le plan",
@@ -305,6 +307,9 @@ $G$, barycentre de $(A,1),(B,1),(C,1)$, est aussi le barycentre de $(A,1),(A',2)
 )
 
 MODULES = [C1, C2, C3, C4, *EXTRA, *EXTRA2]
+# Boutons « Revoir la méthode pas à pas » : steppers choisis à la main, sinon exercices guidés (tutorials.py)
+TUTORIALS = with_guided(MODULES, LINKS, GUIDED_CHAPTERS)
+apply_tutorials(MODULES, TUTORIALS)
 TOTAL_MINUTES = sum(x["duration"] for m in MODULES for x in m["lessons"])
 HOURS = round(TOTAL_MINUTES / 60)
 
@@ -331,4 +336,4 @@ Chaque chapitre contient une leçon, des exemples résolus, des exercices avec i
 
 
 def validate() -> list[str]:
-    return validate_modules(MODULES)
+    return validate_modules(MODULES) + problems([x for m in MODULES for x in m["lessons"]], TUTORIALS)

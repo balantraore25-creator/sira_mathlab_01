@@ -207,6 +207,93 @@ appelle `confirm_payment()` depuis son webhook après avoir vérifié la signatu
 - Contenu des leçons : formules LaTeX `$x^2$` (ligne) et `$$x^2$$` (bloc), rendues par KaTeX. Lignes `Indice 1 : …` dévoilées une à une ; tout ce qui suit `—— SOLUTION ——` est masqué jusqu'au clic (jusqu'au prochain EXERCICE, DÉFI ou EXEMPLE). Les leçons existantes fonctionnent sans changement.
 - Après `git pull` : `cd frontend && npm install` (nouvelle dépendance `katex`).
 
+## Tutoriels pas à pas (`/tutoriels`)
+
+Steppers interactifs et exercices guidés pour les quatre cours de Terminale C (Algèbre, Analyse, Arithmétique,
+Géométrie) : l'élève calcule chaque étape, l'application vérifie et donne une aide ciblée en cas d'erreur (indice au
+2ᵉ essai raté). Pages accessibles aux utilisateurs connectés, lien « Tutoriels » dans l'en-tête.
+
+### Steppers interactifs
+
+| Chemin (`/tutoriels/…`) | Contenu |
+|---|---|
+| `pgcd/bezout` | Algorithme d'Euclide et identité de Bézout (tableau, remontée, matrices) |
+| `congruence/classmodulo` | Classe modulo n |
+| `congruence/proof` | Montrer que a ≡ b (mod n), ou a ≢ b |
+| `congruence/periodicite` | Puissances modulo n : périodicité et exponentiation rapide |
+| `congruence/fermatmethods` | Petit théorème de Fermat et corollaire |
+| `congruence/modular-equation` | Équation a·x ≡ b (mod n) : essais, inverse, diophantienne |
+| `congruence/eqmodulaire` | Équation a·x ≡ b (mod n) par Euclide étendu |
+| `congruence/inversemodulon` | Inverse modulo n |
+| `complexes/transformations` | Explorateur : translation, homothétie, rotation, similitude, symétries (points déplaçables) |
+| `complexes/image` | Image d'un point par une translation, une rotation ou une homothétie, pas à pas |
+| `complexes/nature` | Nature et éléments caractéristiques de z′ = az + b, pas à pas |
+
+- Code : `frontend/src/features/tutorials/` (catalogue `catalog.ts`, pages chargées à la demande `routes.ts`,
+  calculs purs testés dans `__tests__/`). Ajouter un stepper : une entrée dans `catalog.ts` et `routes.ts`, et dans
+  `KNOWN_TUTORIALS` côté backend.
+- La progression de chaque stepper est gardée dans le navigateur (localStorage).
+
+### Exercices guidés (un chapitre par page)
+
+Chaque exercice et défi des chapitres ci-dessous est découpé en étapes vérifiées : nombre exact ou approché
+(`-1/2`, `√3/2`, `ln(5)`, `0,75`), expression en x comparée en plusieurs points (`-7/(x-3)^2`, `3e^(-2x)`, primitive à
+une constante près), complexe, QCM, ou étape de démonstration à comparer avec la correction. Indice à la demande ou
+après deux erreurs, réponse proposée après trois. La plupart des chapitres proposent aussi un « exercice au hasard ».
+`/tutoriels/<chapitre>?ex=ex2` ouvre directement l'exercice 2 (`ex1`…`ex3`, `bronze`, `argent`, `or`).
+
+| Chemin (`/tutoriels/…`) | Cours | Chapitre |
+|---|---|---|
+| `algebre/second-degre` | Algèbre | Polynômes et équations du second degré |
+| `algebre/complexes-algebrique` | Algèbre | Nombres complexes : forme algébrique |
+| `algebre/complexes-exponentielle` | Algèbre | Nombres complexes : forme trigonométrique et exponentielle |
+| `algebre/suites` | Algèbre | Suites numériques et récurrence |
+| `algebre/matrices` | Algèbre | Matrices et systèmes linéaires |
+| `algebre/statistiques` | Algèbre | Statistiques descriptives et ajustement affine |
+| `algebre/variables-aleatoires` | Algèbre | Variables aléatoires et loi binomiale |
+| `algebre/matrices-3x3` | Algèbre | Matrices carrées d'ordre 3 |
+| `algebre/lois-continues` | Algèbre | Lois de probabilité continues |
+| `analyse/limites` | Analyse | Limites et continuité |
+| `analyse/derivation` | Analyse | Dérivation et applications |
+| `analyse/ln-exp` | Analyse | Logarithme et exponentielle |
+| `analyse/integration` | Analyse | Intégration |
+| `analyse/equations-differentielles` | Analyse | Équations différentielles |
+| `analyse/etude-fonctions` | Analyse | Étude de fonctions et convexité |
+| `geometrie/produit-scalaire` | Géométrie | Produit scalaire dans le plan |
+| `geometrie/espace` | Géométrie | Géométrie dans l'espace |
+| `geometrie/barycentres` | Géométrie | Barycentres |
+| `geometrie/droites-cercles` | Géométrie | Droites et cercles du plan |
+| `geometrie/coniques` | Géométrie | Coniques |
+| `geometrie/similitudes-indirectes` | Géométrie | Similitudes planes indirectes |
+| `arithmetique/division-euclidienne` | Arithmétique | Divisibilité et division euclidienne |
+| `arithmetique/pgcd-ppcm` | Arithmétique | PGCD et PPCM : problèmes |
+| `arithmetique/gauss` | Arithmétique | Théorème de Gauss et premiers entre eux |
+| `arithmetique/nombres-premiers` | Arithmétique | Nombres premiers et décomposition |
+| `arithmetique/diophantiennes` | Arithmétique | Équations diophantiennes : problèmes de monnaie |
+| `arithmetique/numeration` | Arithmétique | Numération et changements de base |
+
+- Code : `frontend/src/features/tutorials/Guided/` : lecteur d'expressions `expr.ts` (sans `eval`), vérification
+  `types.ts`, page `GuidedPage.tsx`, exercices `guides/<cours>.ts`. Les réponses attendues s'écrivent comme l'élève les
+  taperait ; le test `__tests__/guided.test.ts` vérifie qu'elles sont toutes lisibles et acceptées, et lance chaque
+  générateur 300 fois.
+- Ajouter un chapitre : un `Guide` dans `guides/<cours>.ts`, une entrée « Exercices guidés » dans `catalog.ts`, une
+  ligne dans `GUIDED` (`backend/scripts/data/tutorial_links.py`) et dans le `GUIDED_CHAPTERS` du cours.
+
+### Bouton « Revoir la méthode pas à pas » dans les exercices
+
+Dans les exercices corrigés et les défis, une ligne `Tutoriel : <chemin>` placée avant `—— SOLUTION ——` affiche, entre
+« Besoin d'un indice ? » et « Afficher la solution », un bouton qui ouvre le stepper dans un nouvel onglet (l'élève
+garde l'exercice sous les yeux). Un chemin inconnu n'affiche rien. Dans l'Espace formateur, le bouton « Tutoriel » de la
+barre d'outils insère la ligne.
+
+- La correspondance exercice → tutoriel est dans le `tutorials.py` de chaque cours : `LINKS` (exercices reliés à la
+  main à un stepper) et `GUIDED_CHAPTERS` (numéro de chapitre → exercices guidés ; tous les autres exercices et défis
+  du chapitre y renvoient, chacun vers son exercice). Les outils communs sont dans
+  `backend/scripts/data/tutorial_links.py`. Les 152 exercices et défis des quatre cours ont leur bouton ; la table est
+  appliquée à la création du cours et contrôlée par `validate()` et `tests/test_tutorial_links.py`.
+  Pour un cours déjà en base : `docker compose exec api python -m scripts.add_tutorial_links --dry-run`, puis sans
+  `--dry-run` (sans risque à relancer ; les exercices qui ont déjà une ligne « Tutoriel : » ne changent pas).
+
 ## Gamification
 
 Le serveur est seul juge : le navigateur n'envoie jamais de points.

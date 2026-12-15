@@ -52,6 +52,7 @@ export const SNIPPET_GROUPS: { title: string; items: Snippet[] }[] = [
     items: [
       { label: "Indice", insert: "\nIndice 1 : |" },
       { label: "Solution", insert: "\n—— SOLUTION ——\n|" },
+      { label: "Tutoriel", insert: "\nTutoriel : |" },
     ],
   },
 ]

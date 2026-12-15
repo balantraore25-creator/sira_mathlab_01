@@ -60,7 +60,8 @@ const ContentField = ({ value, onChange }: Props) => {
         />
         <Field.HelperText>
           Sélectionnez du texte puis cliquez sur un bouton pour l'entourer. Indices : une ligne « Indice 1 : … »
-          par indice ; solution masquée : « —— SOLUTION —— » suivie du corrigé.
+          par indice ; solution masquée : « —— SOLUTION —— » suivie du corrigé ; bouton vers un stepper
+          interactif : « Tutoriel : congruence/periodicite » (avant la solution).
         </Field.HelperText>
       </Field.Root>
 

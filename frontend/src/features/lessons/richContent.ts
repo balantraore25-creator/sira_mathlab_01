@@ -2,7 +2,9 @@
  * Analyse du contenu d'une leçon (texte brut) en blocs :
  *  - texte, avec formules LaTeX : $...$ en ligne, $$...$$ en bloc ;
  *  - indices : lignes « Indice 1 : ... », « Indice 2 : ... » (dévoilés un par un) ;
- *  - solution : de la ligne « —— SOLUTION —— » jusqu'à l'exercice, l'exemple ou le défi suivant (masquée).
+ *  - solution : de la ligne « —— SOLUTION —— » jusqu'à l'exercice, l'exemple ou le défi suivant (masquée) ;
+ *  - tutoriel : ligne « Tutoriel : <chemin> » (bouton vers le stepper interactif correspondant), placée de
+ *    préférence avant la solution ; écrite dans la solution, elle en est retirée et affichée avant elle.
  * Aucun changement n'est nécessaire dans les leçons déjà enregistrées.
  */
 
@@ -10,6 +12,7 @@ export type Block =
   | { type: "text"; text: string }
   | { type: "hints"; hints: string[] }
   | { type: "solution"; text: string }
+  | { type: "tutorial"; path: string }
 
 export type MathSegment =
   | { kind: "text"; value: string }
@@ -19,6 +22,7 @@ export type MathSegment =
 const HINT = /^Indice\s+\d+\s*:\s*(.*)$/
 const SOLUTION = /^[—–-]{2,}\s*SOLUTION\b.*$/
 const HEADING = /^(EXERCICE|DÉFI|EXEMPLE)\b/
+const TUTORIAL = /^Tutoriel\s*:\s*(\S+)\s*$/
 
 export const parseLesson = (content: string): Block[] => {
   const lines = content.split("\n")
@@ -47,12 +51,22 @@ export const parseLesson = (content: string): Block[] => {
       continue
     }
 
+    const tutorial = TUTORIAL.exec(lines[i].trim())
+    if (tutorial) {
+      flushText()
+      blocks.push({ type: "tutorial", path: tutorial[1] })
+      i++
+      continue
+    }
+
     if (SOLUTION.test(lines[i].trim())) {
       flushText()
       i++
       const solution: string[] = []
       while (i < lines.length && !HEADING.test(lines[i].trim())) {
-        solution.push(lines[i])
+        const inside = TUTORIAL.exec(lines[i].trim())
+        if (inside) blocks.push({ type: "tutorial", path: inside[1] })
+        else solution.push(lines[i])
         i++
       }
       blocks.push({ type: "solution", text: solution.join("\n").trim() })
