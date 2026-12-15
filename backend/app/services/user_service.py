@@ -120,7 +120,7 @@ async def deactivate_user(user_id: str) -> None:
 
 async def assign_role(user_id: str, role: str) -> None:
     if role not in VALID_ROLES:
-        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Invalid role")
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Invalid role")
     user = await _get_doc(user_id)
     if role != "admin":
         await _ensure_not_last_admin(user)

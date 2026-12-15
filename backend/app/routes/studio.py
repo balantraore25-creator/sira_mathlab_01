@@ -4,10 +4,13 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.permissions import require_instructor
 from app.core.rate_limit import rate_limit
-from app.services.access_service import ensure_can_edit_course
-from app.services.access_service import course_id_for_lesson, course_id_for_quiz
-from app.services.common import not_found
 from app.services import studio_service
+from app.services.access_service import (
+    course_id_for_lesson,
+    course_id_for_quiz,
+    ensure_can_edit_course,
+)
+from app.services.common import not_found
 
 router = APIRouter(prefix="/studio", tags=["Studio"])
 

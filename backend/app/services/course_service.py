@@ -25,7 +25,7 @@ def _is_visible(course: dict, viewer: dict | None) -> bool:
 def _validate_price(price: float | None) -> None:
     if price is not None and price < 0:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Price must be >= 0"
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="Price must be >= 0"
         )
 
 
@@ -39,7 +39,7 @@ async def _get_doc(course_id: str) -> dict:
 async def create_course(data: CourseCreate) -> dict:
     if not data.instructor_id:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="instructor_id is required"
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail="instructor_id is required"
         )
     _validate_price(data.price)
 

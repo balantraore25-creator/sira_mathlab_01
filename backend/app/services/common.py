@@ -1,11 +1,17 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from bson import ObjectId
 from fastapi import HTTPException, status
 
 
 def now() -> datetime:
-    return datetime.now(timezone.utc)
+    """Heure UTC tronquée à la milliseconde.
+
+    MongoDB (BSON) ne stocke les dates qu'à la milliseconde : sans troncature, une date
+    renvoyée juste après l'insertion différerait de la même date relue en base.
+    """
+    current = datetime.now(UTC)
+    return current.replace(microsecond=current.microsecond - current.microsecond % 1000)
 
 
 def oid(value: str, label: str = "identifier") -> ObjectId:

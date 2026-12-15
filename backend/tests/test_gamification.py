@@ -79,5 +79,5 @@ async def test_leaderboard_ranks_users_and_hides_emails():
 
 async def test_leaderboard_rejects_unknown_period():
     student = new_client()
-    await login_with_role(student, "x", "student")
+    await login_with_role(student, "xavier", "student")
     assert (await student.get("/api/gamification/leaderboard?period=year")).status_code == 422

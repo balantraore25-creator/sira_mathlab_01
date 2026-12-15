@@ -2,6 +2,7 @@
 
 from tests.helpers import build_course, login_with_role, new_client, submit
 
+
 async def test_full_learning_flow(client):
     teacher = client
     await login_with_role(teacher, "prof", "instructor")

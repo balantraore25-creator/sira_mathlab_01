@@ -8,22 +8,22 @@ from app.core.permissions import (
 )
 from app.core.security import get_current_user_payload
 from app.schemas.enrollment import (
-    EnrollmentCreate,
-    EnrollmentResponse,
-    EnrollmentProgressUpdate,
     CourseStudentResponse,
+    EnrollmentCreate,
+    EnrollmentProgressUpdate,
+    EnrollmentResponse,
 )
 from app.services.enrollment_service import (
+    complete_enrollment,
+    count_course_students,
+    count_enrollments,
+    count_user_courses,
     enroll_user,
-    unenroll_user,
+    get_course_students,
     get_enrollment,
     get_user_enrollments,
-    get_course_students,
-    complete_enrollment,
+    unenroll_user,
     update_progress,
-    count_enrollments,
-    count_course_students,
-    count_user_courses,
 )
 
 router = APIRouter(prefix="/enrollments", tags=["Enrollments"])

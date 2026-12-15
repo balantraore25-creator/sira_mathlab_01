@@ -58,7 +58,7 @@ def isbn_key(digits9: list[int]) -> int:
 def test_chapitre1_divisibilite():
     assert {n for n in range(-100, 101) if n != -3 and (2 * n + 11) % (n + 3) == 0} == {-8, -4, -2, 2}
     assert {n for n in range(-100, 101) if n != 1 and (n * n + 3) % (n - 1) == 0} == {-3, -1, 0, 2, 3, 5}
-    assert {n for n in range(0, 500) if (n * n + 5) % (n + 2) == 0} == {1, 7}
+    assert {n for n in range(500) if (n * n + 5) % (n + 2) == 0} == {1, 7}
     assert next(n for n in range(100) if n % 2 == 1 and n % 3 == 2 and n % 4 == 3) == 11
     assert divmod(1234, 56) == (22, 2)
     assert 17 * 12 + 16 == 220 and 220 % 17 == 16
@@ -83,7 +83,7 @@ def test_chapitre2_pgcd_ppcm():
     assert (252 // 18) * (198 // 18) == 154
     assert gcd(84, 126) == 42 and lcm(84, 126) == 252
     assert lcm(12, 18) == 36
-    assert {(a, 150 - a) for a in range(0, 76) if gcd(a, 150 - a) == 15} == {(15, 135), (45, 105)}
+    assert {(a, 150 - a) for a in range(76) if gcd(a, 150 - a) == 15} == {(15, 135), (45, 105)}
     assert {(a, b) for a in range(1, 501) for b in range(a, 501) if lcm(a, b) - gcd(a, b) == 21} == {
         (1, 22), (2, 11), (3, 24), (7, 28), (21, 42)
     }
@@ -97,7 +97,7 @@ def test_chapitre2_identites():
         assert gcd(n, n + 1) == 1
         assert gcd(n, n + 2) == (2 if n % 2 == 0 else 1)
         assert gcd(2 * n + 1, n) == 1
-    for n in range(0, 1000):
+    for n in range(1000):
         assert gcd(21 * n + 4, 14 * n + 3) == 1
         assert 3 * (14 * n + 3) - 2 * (21 * n + 4) == 1
 
@@ -134,8 +134,8 @@ def test_chapitre4_premiers():
     assert not any(is_prime(n) for n in (91, 87, 93)) and 91 == 7 * 13 and 87 == 3 * 29 and 93 == 3 * 31
     assert 97 == 7 * 13 + 6 and isqrt(211) == 14
     assert [p for p in range(2, 10000) if is_prime(p) and is_prime(p + 2) and is_prime(p + 4)] == [3]
-    assert [n for n in range(0, 2000) if n * n - 1 >= 2 and is_prime(n * n - 1)] == [2]
-    assert [n for n in range(0, 300) if is_prime(n ** 4 + 4)] == [1]
+    assert [n for n in range(2000) if n * n - 1 >= 2 and is_prime(n * n - 1)] == [2]
+    assert [n for n in range(300) if is_prime(n ** 4 + 4)] == [1]
     assert all(p % 6 in (1, 5) for p in range(5, 10000) if is_prime(p))
     for n in range(-50, 51):
         assert n ** 4 + 4 == (n * n + 2 * n + 2) * (n * n - 2 * n + 2)
@@ -167,7 +167,7 @@ def test_chapitre5_equations_et_demonstrations():
     assert {x for x in range(15) if x % 3 == 2 and x % 5 == 3} == {8}
     for n in range(-50, 51):
         assert (n ** 5 - n) % 5 == 0
-    for n in range(0, 61):
+    for n in range(61):
         assert (3 ** (2 * n + 1) + 2 ** (n + 2)) % 7 == 0
         assert (2 ** (3 * n + 2) + 3) % 7 == 0
     assert all(n * n % 8 == 1 for n in range(1, 200, 2))
@@ -193,8 +193,8 @@ def test_chapitre6_cas_particuliers():
     assert {(x, y) for x in range(24) for y in range(24) if 5 * x + 2 * y == 23} == {(1, 9), (3, 4)}
     assert solutions(9, 6, 4, 60) == set() and solutions(6, 9, 100, 60) == set() and solutions(6, 4, 5, 60) == set()
     assert (1, 11) in solutions(6, 9, 105, 60)
-    payable = lambda n: any((n - 5 * y) >= 0 and (n - 5 * y) % 3 == 0 for y in range(n // 5 + 1))  # noqa: E731
-    assert max(n for n in range(0, 100) if not payable(n)) == 7 and all(payable(n) for n in range(8, 100))
+    payable = lambda n: any((n - 5 * y) >= 0 and (n - 5 * y) % 3 == 0 for y in range(n // 5 + 1))
+    assert max(n for n in range(100) if not payable(n)) == 7 and all(payable(n) for n in range(8, 100))
     assert gcd(6, 4) == 2 and 5 % 2 == 1 and gcd(9, 6) == 3 and 100 % 3 == 1 and 105 % 3 == 0 and gcd(14, 11) == 1
 
 
@@ -203,13 +203,13 @@ def test_chapitre6_cas_particuliers():
 def test_chapitre7_bases():
     assert to_base(45, 2) == "101101" and int("2013", 5) == 258 and int("A3F", 16) == 2623
     assert to_base(200, 3) == "21102" and to_base(1000, 5) == "13000"
-    assert 0b1011 + 0b110 == 0b10001 and 0b11010110 == 0xD6 == 214 and int("1101", 2) == 13
+    assert 0b1011 + 0b110 == 0b10001 and int("11010110", 2) == int("D6", 16) == 214 and int("1101", 2) == 13
     assert [int(c, 2) for c in ("101011", "110101", "100111")] != [45, 45, 45]
     assert (int("101011", 2), int("110101", 2), int("100111", 2)) == (43, 53, 39)
     assert [b for b in range(6, 60) if 3 * (b + 4) == 5 * b] == [6] and 3 * int("14", 6) == int("50", 6) == 30
     assert [b for b in range(7, 60) if (3 * b + 5) + (2 * b + 4) == 6 * b + 2] == [7]
     assert int("35", 7) + int("24", 7) == int("62", 7) == 44
-    assert [10 * a + b for a in range(1, 10) for b in range(0, 7) if 10 * a + b == 7 * b + a] == [23, 46]
+    assert [10 * a + b for a in range(1, 10) for b in range(7) if 10 * a + b == 7 * b + a] == [23, 46]
     assert int("32", 7) == 23 and int("64", 7) == 46
     assert len(to_base(2 ** 10, 2)) == 11
     assert all(to_base(2 ** n - 1, 2) == "1" * n for n in range(1, 40))
@@ -224,7 +224,7 @@ def test_chapitre8_isbn():
     assert sum((10 - i) * d for i, d in enumerate([0, 2, 0, 1, 0, 3, 8, 0, 1])) == 74 and 74 % 11 == 8
 
     code = [0, 3, 0, 6, 4, 0, 6, 1, 5, 2]
-    weighted = lambda c: sum((10 - i) * d for i, d in enumerate(c))  # noqa: E731
+    weighted = lambda c: sum((10 - i) * d for i, d in enumerate(c))
     assert weighted(code) % 11 == 0
     # Toute erreur sur un chiffre est détectée
     for position in range(10):

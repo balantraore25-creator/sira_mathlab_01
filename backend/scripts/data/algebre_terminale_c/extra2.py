@@ -1,6 +1,7 @@
 """Algèbre : chapitres 8 et 9 (matrices 3×3, lois de probabilité continues)."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz
+from scripts.data.common import chapter, lesson, quiz
+from scripts.data.common import question as q
 
 C8 = chapter(
     "Chapitre 8 : Matrices carrées d'ordre 3",

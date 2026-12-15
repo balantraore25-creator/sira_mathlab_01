@@ -43,7 +43,7 @@ async def test_unknown_payment_method_is_refused():
 async def test_declare_then_admin_confirms():
     teacher = new_client()
     await login_with_role(teacher, "prof", "instructor")
-    ids, student, payment = await _paid_course_and_student(teacher)
+    _ids, student, payment = await _paid_course_and_student(teacher)
 
     r = await student.post(
         f"/api/payments/{payment['id']}/declare",
@@ -74,9 +74,9 @@ async def test_declare_then_admin_confirms():
 async def test_a_reference_cannot_be_reused_and_payments_are_private():
     teacher = new_client()
     await login_with_role(teacher, "prof", "instructor")
-    ids, first, p1 = await _paid_course_and_student(teacher, name="un")
+    ids, first, p1 = await _paid_course_and_student(teacher, name="premier")
     second = new_client()
-    await login_with_role(second, "deux", "student")
+    await login_with_role(second, "second", "student")
     p2 = (await second.post("/api/payments/", json={"course_id": ids["course"], "method": "orange_money"})).json()
 
     body = {"reference": "OM12345678", "payer_phone": "70123456"}
@@ -103,7 +103,7 @@ async def test_webhook_confirms_and_enrolls_idempotently():
 async def test_webhook_rejects_bad_signature_and_wrong_amount():
     teacher = new_client()
     await login_with_role(teacher, "prof", "instructor")
-    ids, student, payment = await _paid_course_and_student(teacher)
+    _ids, student, payment = await _paid_course_and_student(teacher)
     hook = new_client()
 
     body, headers = _signed(payment)
@@ -119,7 +119,7 @@ async def test_webhook_rejects_bad_signature_and_wrong_amount():
 async def test_webhook_failure_marks_payment_failed():
     teacher = new_client()
     await login_with_role(teacher, "prof", "instructor")
-    ids, student, payment = await _paid_course_and_student(teacher)
+    _ids, student, payment = await _paid_course_and_student(teacher)
     body, headers = _signed(payment, status="failed")
     r = await new_client().post("/api/payments/webhook", content=body, headers=headers)
     assert r.json() == {"ok": True, "status": "failed"}

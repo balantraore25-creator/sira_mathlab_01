@@ -46,7 +46,7 @@ async def test_lesson_rejects_empty_title():
 
 
 async def test_student_and_other_teacher_cannot_edit():
-    teacher, ids, module = await _setup()
+    _teacher, ids, module = await _setup()
 
     student = new_client()
     await login_with_role(student, "eleve", "student")
@@ -60,7 +60,7 @@ async def test_student_and_other_teacher_cannot_edit():
 
 
 async def test_teacher_edits_module_but_cannot_move_it():
-    teacher, ids, module = await _setup()
+    teacher, _ids, module = await _setup()
     r = await teacher.put(
         f"/api/modules/{module['id']}",
         json={"title": "Module bis", "description": "nouvelle", "order": 3},

@@ -1,6 +1,7 @@
 """Algèbre : chapitres 5 à 7 (matrices, statistiques, probabilités)."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz
+from scripts.data.common import chapter, lesson, quiz
+from scripts.data.common import question as q
 
 C5 = chapter(
     "Chapitre 5 : Matrices et systèmes linéaires",

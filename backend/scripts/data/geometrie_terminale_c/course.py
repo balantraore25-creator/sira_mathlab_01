@@ -1,6 +1,7 @@
 """Cours « Géométrie : Terminale C » : produit scalaire, transformations, espace, barycentres."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz, validate_modules
+from scripts.data.common import chapter, lesson, quiz, validate_modules
+from scripts.data.common import question as q
 from scripts.data.geometrie_terminale_c.extra import EXTRA
 from scripts.data.geometrie_terminale_c.extra2 import EXTRA2
 

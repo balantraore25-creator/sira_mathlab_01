@@ -15,16 +15,16 @@ from app.schemas.user import (
     UserResponse,
 )
 from app.services.user_service import (
+    activate_user,
+    assign_role,
     create_user,
+    deactivate_user,
+    delete_user,
     get_user,
     get_user_by_email,
     get_user_by_username,
-    update_user,
-    delete_user,
     list_users,
-    activate_user,
-    deactivate_user,
-    assign_role,
+    update_user,
 )
 
 router = APIRouter(prefix="/users", tags=["Users"])

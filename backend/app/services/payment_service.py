@@ -23,12 +23,11 @@ from app.services.enrollment_service import enroll_user
 from app.services.mobile_money import normalize_method, normalize_phone, normalize_reference
 from app.services.subscription_service import extend_subscription
 
-
 logger = logging.getLogger("app.payments")
 
 
 def _invalid(detail: str) -> HTTPException:
-    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail)
 
 
 async def create_payment(data: PaymentCreate) -> dict:

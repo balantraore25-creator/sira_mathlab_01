@@ -9,7 +9,7 @@ import asyncio
 import getpass
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pymongo.errors import DuplicateKeyError
 
@@ -37,7 +37,7 @@ async def main(email: str, username: str) -> int:
                 "roles": ["admin"],
                 "active": True,
                 "is_verified": True,
-                "created_at": datetime.now(timezone.utc),
+                "created_at": datetime.now(UTC),
                 "updated_at": None,
             }
         )

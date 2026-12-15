@@ -123,7 +123,7 @@ async def update_progress(enrollment_id: str, progress: int) -> None:
     """Fixe la progression à la main (administration). Le calcul normal : progress_service."""
     if not 0 <= progress <= 100:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="progress must be between 0 and 100",
         )
     enrollment = await _get_doc(enrollment_id)

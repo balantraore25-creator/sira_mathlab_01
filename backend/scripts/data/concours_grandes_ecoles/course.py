@@ -1,6 +1,7 @@
 """Cours « Préparation aux concours des grandes écoles scientifiques » : méthodes et problèmes."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz, validate_modules
+from scripts.data.common import chapter, lesson, quiz, validate_modules
+from scripts.data.common import question as q
 from scripts.data.concours_grandes_ecoles.extra import EXTRA
 
 C1 = chapter(

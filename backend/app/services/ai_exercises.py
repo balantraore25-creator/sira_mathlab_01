@@ -21,12 +21,16 @@ def build_prompt(topic: str, level: str, count: int, difficulty: str, context: s
     parts = [
         f"Génère {count} questions à choix multiple en français sur : {topic}.",
         f"Niveau : {level}. Difficulté : {difficulty}.",
-        "Chaque question a exactement 4 options distinctes, dont une seule correcte, "
-        "et une explication courte de la correction.",
+        (
+            "Chaque question a exactement 4 options distinctes, dont une seule correcte, "
+            "et une explication courte de la correction."
+        ),
         "Écris les formules en LaTeX entre $...$ (en ligne) ou $$...$$ (bloc).",
-        "Vérifie chaque calcul avant de répondre. Réponds UNIQUEMENT avec un tableau JSON, "
-        'sans texte autour, de la forme : [{"question": "...", "options": ["a","b","c","d"], '
-        '"correct_answer": "<une des options, copiée à l\'identique>", "explanation": "..."}]',
+        (
+            "Vérifie chaque calcul avant de répondre. Réponds UNIQUEMENT avec un tableau JSON, "
+            'sans texte autour, de la forme : [{"question": "...", "options": ["a","b","c","d"], '
+            '"correct_answer": "<une des options, copiée à l\'identique>", "explanation": "..."}]'
+        ),
     ]
     if context:
         parts.append(

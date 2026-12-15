@@ -1,8 +1,8 @@
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
 
+from app.core.config import settings
 from app.core.permissions import ensure_owner_or_admin, get_current_user_id, require_admin
 from app.core.security import get_current_user_payload
-from app.core.config import settings
 from app.schemas.payment import (
     PaymentAdminResponse,
     PaymentCreate,
@@ -13,6 +13,7 @@ from app.schemas.payment import (
     SubscriptionPaymentCreate,
 )
 from app.services.course_service import get_course
+from app.services.mobile_money import available_methods, verify_signature
 from app.services.payment_service import (
     confirm_payment,
     create_payment,
@@ -22,7 +23,6 @@ from app.services.payment_service import (
     list_pending_payments,
     process_webhook,
 )
-from app.services.mobile_money import available_methods, verify_signature
 from app.services.subscription_service import subscriptions_enabled
 
 router = APIRouter(prefix="/payments", tags=["Payments"])

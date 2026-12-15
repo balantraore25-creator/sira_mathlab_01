@@ -1,6 +1,6 @@
 # app/services/auth_service.py
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from bson import ObjectId
@@ -26,6 +26,11 @@ from app.core.security import (
     verify_password_async,
     verify_refresh_token,
 )
+from app.schemas.auth import (
+    ChangePasswordSchema,
+    LoginSchema,
+    RegisterSchema,
+)
 from app.services.email_service import (
     fire_and_forget,
     reset_email,
@@ -33,11 +38,6 @@ from app.services.email_service import (
     verification_email,
 )
 from app.services.email_token_service import consume_token, create_token
-from app.schemas.auth import (
-    ChangePasswordSchema,
-    LoginSchema,
-    RegisterSchema,
-)
 
 # =====================================================
 # HELPERS
@@ -45,7 +45,7 @@ from app.schemas.auth import (
 
 
 def now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def normalize_email(email: str) -> str:

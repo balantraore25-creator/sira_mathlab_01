@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from app.services.grading import compute_grade, course_is_complete, deadline_for, is_late
 
@@ -50,7 +50,7 @@ def test_course_completion_needs_lessons_and_quizzes():
     assert course_is_complete(80, [True]) is False
 
 
-T0 = datetime(2026, 12, 8, 10, 0, tzinfo=timezone.utc)
+T0 = datetime(2026, 12, 8, 10, 0, tzinfo=UTC)
 
 
 def test_deadline_is_start_plus_time_limit():

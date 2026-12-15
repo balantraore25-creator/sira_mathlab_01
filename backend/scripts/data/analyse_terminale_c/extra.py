@@ -1,6 +1,7 @@
 """Analyse : chapitres 5 et 6 (équations différentielles, étude de fonctions et convexité)."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz
+from scripts.data.common import chapter, lesson, quiz
+from scripts.data.common import question as q
 
 C5 = chapter(
     "Chapitre 5 : Équations différentielles",

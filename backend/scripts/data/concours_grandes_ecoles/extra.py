@@ -1,6 +1,7 @@
 """Concours : chapitres 5 et 6 (matrices et suites, analyse approfondie)."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz
+from scripts.data.common import chapter, lesson, quiz
+from scripts.data.common import question as q
 
 C5 = chapter(
     "Chapitre 5 : Matrices, puissances et suites couplées",

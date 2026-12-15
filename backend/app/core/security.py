@@ -2,18 +2,16 @@
 
 import hashlib
 import hmac
-from datetime import datetime, timedelta, timezone
-from typing import Optional
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from fastapi import Cookie, Depends, HTTPException, status
+from fastapi.concurrency import run_in_threadpool
 from jose import JWTError, jwt
 from passlib.context import CryptContext
-from fastapi.concurrency import run_in_threadpool
 
 from app.core.config import settings
 from app.core.redis import redis_client
-
 
 # =====================================================
 # PASSWORD HASHING
@@ -63,13 +61,13 @@ ROLE_LEVELS = {
 # TOKENS
 # =====================================================
 
-def _expiry(expires_delta: Optional[timedelta], default: timedelta) -> datetime:
-    return datetime.now(timezone.utc) + (expires_delta or default)
+def _expiry(expires_delta: timedelta | None, default: timedelta) -> datetime:
+    return datetime.now(UTC) + (expires_delta or default)
 
 
 def create_access_token(
     data: dict,
-    expires_delta: Optional[timedelta] = None,
+    expires_delta: timedelta | None = None,
 ) -> str:
     payload = data.copy()
     payload.update(
@@ -87,7 +85,7 @@ def create_access_token(
 
 def create_refresh_token(
     data: dict,
-    expires_delta: Optional[timedelta] = None,
+    expires_delta: timedelta | None = None,
 ) -> str:
     payload = data.copy()
     payload.update(

@@ -11,9 +11,9 @@ from pymongo.errors import DuplicateKeyError
 from app.core.database import (
     lesson_progress_collection,
     lessons_collection,
+    user_badges_collection,
     users_collection,
     xp_events_collection,
-    user_badges_collection,
 )
 from app.services.common import now, oid, to_list
 from app.services.gamification_rules import (
@@ -93,7 +93,7 @@ async def on_lesson_completed(user_id: str, lesson_id: str, module_id: str) -> N
         if await _module_completed(user_id, module_id):
             await _award(user_id, "module", module_id)
         await _grant_badges(user_id)
-    except Exception:  # noqa: BLE001 : la gamification ne doit jamais bloquer l'apprentissage
+    except Exception:
         logger.exception("gamification: échec sur leçon terminée")
 
 
@@ -101,7 +101,7 @@ async def on_quiz_passed(user_id: str, quiz_id: str, percentage: float) -> None:
     try:
         await _award(user_id, "quiz", quiz_id, {"percentage": percentage})
         await _grant_badges(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("gamification: échec sur quiz réussi")
 
 
@@ -109,7 +109,7 @@ async def on_course_completed(user_id: str, course_id: str) -> None:
     try:
         await _award(user_id, "course", course_id)
         await _grant_badges(user_id)
-    except Exception:  # noqa: BLE001
+    except Exception:
         logger.exception("gamification: échec sur cours terminé")
 
 

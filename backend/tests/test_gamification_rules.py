@@ -1,8 +1,15 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pytest
 
-from app.services.gamification_rules import BADGES, LEVELS, Stats, earned_badges, level_for, period_start
+from app.services.gamification_rules import (
+    BADGES,
+    LEVELS,
+    Stats,
+    earned_badges,
+    level_for,
+    period_start,
+)
 
 
 def test_levels_progress_with_xp():
@@ -29,9 +36,9 @@ def test_badges_by_thresholds():
 
 
 def test_period_start_week_is_monday_and_month_is_first():
-    wednesday = datetime(2026, 12, 16, 15, 30, tzinfo=timezone.utc)
-    assert period_start("week", wednesday) == datetime(2026, 12, 14, tzinfo=timezone.utc)
-    assert period_start("month", wednesday) == datetime(2026, 12, 1, tzinfo=timezone.utc)
+    wednesday = datetime(2026, 12, 16, 15, 30, tzinfo=UTC)
+    assert period_start("week", wednesday) == datetime(2026, 12, 14, tzinfo=UTC)
+    assert period_start("month", wednesday) == datetime(2026, 12, 1, tzinfo=UTC)
     assert period_start("all", wednesday) is None
 
 

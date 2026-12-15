@@ -1,8 +1,9 @@
 """Cours « Algèbre : Terminale C » : polynômes, nombres complexes, suites. Données pures."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz, validate_modules
 from scripts.data.algebre_terminale_c.extra import EXTRA
 from scripts.data.algebre_terminale_c.extra2 import EXTRA2
+from scripts.data.common import chapter, lesson, quiz, validate_modules
+from scripts.data.common import question as q
 
 C1 = chapter(
     "Chapitre 1 : Polynômes et équations du second degré",

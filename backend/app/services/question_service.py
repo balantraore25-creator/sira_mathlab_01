@@ -6,7 +6,7 @@ from app.services.common import not_found, now, oid, serialize, to_list
 
 
 def _invalid(detail: str) -> HTTPException:
-    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+    return HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=detail)
 
 
 def _validate_choices(options: list[str], correct_answer: str) -> None:

@@ -1,6 +1,7 @@
 """Géométrie : chapitre 7 (similitudes indirectes)."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz
+from scripts.data.common import chapter, lesson, quiz
+from scripts.data.common import question as q
 
 C7 = chapter(
     "Chapitre 7 : Similitudes planes indirectes",

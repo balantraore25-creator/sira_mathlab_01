@@ -17,16 +17,17 @@ os.environ["SUBSCRIPTION_PERIOD_DAYS"] = "30"
 os.environ["PAYMENT_WEBHOOK_SECRET"] = "w" * 40
 os.environ["ORANGE_MONEY_NUMBER"] = "+22370000000"
 
-import pytest  # noqa: E402
-import pytest_asyncio  # noqa: E402
-from asgi_lifespan import LifespanManager  # noqa: E402
-from httpx import ASGITransport, AsyncClient  # noqa: E402
+import pytest
+import pytest_asyncio
+from asgi_lifespan import LifespanManager
+from httpx import ASGITransport, AsyncClient
 
-from app.core.database import db  # noqa: E402
-from app.core.redis import redis_client  # noqa: E402
-from app.main import app  # noqa: E402
-from app.services.email_service import OUTBOX  # noqa: E402
-from tests.helpers import VALID_USER  # noqa: E402
+from app.core.database import db
+from app.core.redis import redis_client
+from app.main import app
+from app.services.email_service import OUTBOX
+from tests.helpers import VALID_USER
+
 
 async def _clean() -> None:
     for name in await db.list_collection_names():

@@ -4,7 +4,7 @@ Le serveur est la seule source de vérité : le navigateur n'envoie jamais de po
 """
 
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 # Points (kind -> points). Un « chapitre » est un module du cours.
 XP_POINTS = {
@@ -73,7 +73,7 @@ def earned_badges(stats: Stats) -> list[str]:
 
 def period_start(period: str, ref: datetime | None = None) -> datetime | None:
     """Début de la période (UTC) : semaine ISO (lundi), mois civil, ou None pour le général."""
-    ref = (ref or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    ref = (ref or datetime.now(UTC)).astimezone(UTC)
     midnight = ref.replace(hour=0, minute=0, second=0, microsecond=0)
     if period == "week":
         return midnight - timedelta(days=midnight.weekday())

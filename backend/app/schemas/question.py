@@ -1,4 +1,3 @@
-from typing import Optional
 
 from pydantic import BaseModel
 
@@ -13,7 +12,7 @@ class QuestionCreate(BaseModel):
 
     correct_answer: str
 
-    explanation: Optional[str] = None
+    explanation: str | None = None
 
     points: int = 1
 
@@ -22,21 +21,21 @@ class QuestionCreate(BaseModel):
 
 class QuestionUpdate(BaseModel):
 
-    quiz_id: Optional[str] = None
+    quiz_id: str | None = None
 
-    question: Optional[str] = None
+    question: str | None = None
 
-    options: Optional[list[str]] = None
+    options: list[str] | None = None
 
-    correct_answer: Optional[str] = None
+    correct_answer: str | None = None
 
-    explanation: Optional[str] = None
+    explanation: str | None = None
 
-    points: Optional[int] = None
+    points: int | None = None
 
-    order: Optional[int] = None
+    order: int | None = None
 
-    active: Optional[bool] = None
+    active: bool | None = None
 
 
 # Réponse complète : réservée aux formateurs et administrateurs
@@ -52,7 +51,7 @@ class QuestionResponse(BaseModel):
 
     correct_answer: str
 
-    explanation: Optional[str] = None
+    explanation: str | None = None
 
     points: int
 
@@ -60,9 +59,9 @@ class QuestionResponse(BaseModel):
 
     active: bool
 
-    created_at: Optional[str] = None
+    created_at: str | None = None
 
-    updated_at: Optional[str] = None
+    updated_at: str | None = None
 
 
 # Réponse pour les étudiants : SANS correct_answer ni explanation

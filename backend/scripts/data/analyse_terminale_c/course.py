@@ -1,7 +1,8 @@
 """Cours « Analyse : Terminale C » : limites, dérivation, logarithme/exponentielle, intégration."""
 
-from scripts.data.common import chapter, lesson, question as q, quiz, validate_modules
 from scripts.data.analyse_terminale_c.extra import EXTRA
+from scripts.data.common import chapter, lesson, quiz, validate_modules
+from scripts.data.common import question as q
 
 C1 = chapter(
     "Chapitre 1 : Limites et continuité",

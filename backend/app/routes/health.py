@@ -1,8 +1,12 @@
+import logging
+
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
 from app.core.database import ping_database
 from app.core.redis import ping_redis
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(tags=["Health"])
 
@@ -15,12 +19,12 @@ async def health():
         await ping_database()
         status_map["mongo"] = True
     except Exception:
-        pass
+        logger.warning("Health check: MongoDB injoignable", exc_info=True)
 
     try:
         status_map["redis"] = await ping_redis()
     except Exception:
-        pass
+        logger.warning("Health check: Redis injoignable", exc_info=True)
 
     ok = all(status_map.values())
     return JSONResponse(

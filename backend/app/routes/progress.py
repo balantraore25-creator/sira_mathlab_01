@@ -10,11 +10,11 @@ from app.core.security import get_current_user_payload
 from app.services.enrollment_service import get_enrollment
 from app.services.lesson_progress_service import mark_lesson_completed
 from app.services.progress_service import (
-    calculate_course_progress,
-    update_progress,
-    complete_course,
-    calculate_global_progress,
     award_certificate,
+    calculate_course_progress,
+    calculate_global_progress,
+    complete_course,
+    update_progress,
 )
 
 router = APIRouter(prefix="/progress", tags=["Progress"])
