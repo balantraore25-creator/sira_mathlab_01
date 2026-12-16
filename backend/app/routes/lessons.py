@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, status
 
 from app.core.permissions import require_instructor
+from app.core.rate_limit import read_content
 from app.core.security import get_current_user_payload
 from app.schemas.lesson import LessonCreate, LessonResponse, LessonSummary, LessonUpdate
 from app.services.access_service import (
@@ -35,9 +36,10 @@ async def get_by_module(module_id: str, token: dict = Depends(get_current_user_p
     return await list_lessons_by_module(module_id)
 
 
-# Contenu complet : inscrits, formateur propriétaire et administrateurs
+# Contenu complet : inscrits, formateur propriétaire et administrateurs.
+# Compté dans la limite de lecture par compte (contre l'aspiration automatique du cours).
 @router.get("/{lesson_id}", response_model=LessonResponse)
-async def get_one(lesson_id: str, token: dict = Depends(get_current_user_payload)):
+async def get_one(lesson_id: str, token: dict = Depends(read_content)):
     await ensure_can_read_course_content(await course_id_for_lesson(lesson_id), token)
     return await get_lesson(lesson_id)
 

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export:guided": "vite-node scripts/export-guided.ts"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.2.0",

@@ -12,10 +12,23 @@
 		# media-src / img-src https: : vidéos et images de cours hébergées ailleurs.
 		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; media-src 'self' https:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
 		-Server
+		# Réservation des droits de fouille de textes et de données (TDMRep, W3C) : refus de l'entraînement d'IA
+		tdm-reservation "1"
+	}
+
+	# Robots d'entraînement d'IA : refusés partout, sauf robots.txt et la déclaration TDMRep qu'ils
+	# doivent pouvoir lire. Un robot peut mentir sur son nom : c'est un complément à robots.txt,
+	# l'essentiel du contenu reste derrière la connexion (API) et la limite de lecture par compte.
+	# `respond @aibots` est placé dans chaque bloc handle : il s'exécute avant reverse_proxy et
+	# file_server (ordre par défaut des directives de Caddy).
+	@aibots {
+		header_regexp User-Agent (?i)(GPTBot|ClaudeBot|anthropic-ai|Claude-Web|CCBot|Bytespider|meta-externalagent|FacebookBot|cohere-ai|cohere-training-data-crawler|Diffbot|Amazonbot|AI2Bot|omgili|ImagesiftBot|PerplexityBot|img2dataset)
+		not path /robots.txt /.well-known/tdmrep.json
 	}
 
 	# L'API n'est jamais exposée directement : tout passe par ici
 	handle /api/* {
+		respond @aibots "Accès refusé : le contenu de ce site n'est pas disponible pour l'entraînement d'IA." 403
 		reverse_proxy api:8000
 	}
 
@@ -25,7 +38,10 @@
 		header /index.html Cache-Control "no-cache"
 		header /sw.js Cache-Control "no-cache"
 		header /manifest.webmanifest Cache-Control "public, max-age=86400"
+		header /robots.txt Cache-Control "public, max-age=86400"
+		header /.well-known/tdmrep.json Content-Type "application/json"
 		try_files {path} /index.html
+		respond @aibots "Accès refusé : le contenu de ce site n'est pas disponible pour l'entraînement d'IA." 403
 		file_server
 	}
 }

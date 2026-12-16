@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { GUIDES } from "../tutorials/Guided/guides"
+import { GUIDE_CONTENT } from "../tutorials/Guided/content"
 import { GUIDED_PATHS } from "../tutorials/catalog"
 import { TUTORIAL_PAGES } from "../tutorials/routes"
 import { TUTORIALS, tutorialLabel, tutorialUrl } from "./tutorials"
@@ -30,6 +30,6 @@ describe("lien vers le stepper", () => {
   })
 
   it("chaque chapitre guidé du catalogue a ses exercices, et réciproquement", () => {
-    expect(Object.keys(GUIDES).sort()).toEqual([...GUIDED_PATHS].sort())
+    expect(GUIDE_CONTENT.map((g) => g.path).sort()).toEqual([...GUIDED_PATHS].sort())
   })
 })

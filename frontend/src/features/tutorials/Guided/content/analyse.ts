@@ -1,31 +1,15 @@
-/** Analyse : Terminale C — les exercices et défis de chaque chapitre, en étapes guidées. */
-import { fx, num, nums, proof, qcm, type Guide, type Problem } from '../types'
-import { frac, n, p, pick, plus, poly, randInt, randNonZero } from '../tex'
+/**
+ * Analyse : Terminale C — énoncés et étapes des exercices et défis du cours (exercices guidés).
+ *
+ * Fichier source, jamais inclus dans le site : `npm run export:guided` l'écrit dans
+ * backend/app/data/guided_exercises.json, servi par l'API aux seuls comptes connectés
+ * (GET /api/tutorials/guided/<chemin>). Les exercices tirés au hasard sont dans ../generators/analyse.ts.
+ */
+import { fx, num, nums, proof, qcm, type GuideContent } from '../types'
 
 const L = String.raw
 
-/* ---------- Chapitre 1 : limites et continuité ---------- */
-
-function randomHomographic(): Problem {
-  for (;;) {
-    const [a, b, c, d] = [randNonZero(-5, 5), randInt(-6, 6), randNonZero(-3, 3), randInt(-6, 6)]
-    if (a * d - b * c === 0) continue
-    const num_ = `${a === 1 ? '' : a === -1 ? '-' : a}x${b ? (b > 0 ? `+${b}` : b) : ''}`
-    const den = `${c === 1 ? '' : c === -1 ? '-' : c}x${d ? (d > 0 ? `+${d}` : d) : ''}`
-    return {
-      id: 'hasard',
-      label: 'Asymptotes',
-      statement: L`Donner les asymptotes de $f(x)=\dfrac{${num_}}{${den}}$.`,
-      steps: [
-        num(L`En $\pm\infty$, $f(x)$ se comporte comme le quotient des termes de plus haut degré : limite ?`, `${a}/${c}`, L`$\lim_{\pm\infty}f=\dfrac{${a}}{${c}}=${frac(a, c)}$ : asymptote horizontale $y=${frac(a, c)}$.`),
-        num(L`Le dénominateur s'annule en $x=\;?$ (le numérateur, lui, ne s'y annule pas).`, `${-d}/${c}`, L`$${den}=0\iff x=${frac(-d, c)}$ : asymptote verticale $x=${frac(-d, c)}$.`),
-      ],
-      conclusion: L`Asymptotes : $y=${frac(a, c)}$ et $x=${frac(-d, c)}$.`,
-    }
-  }
-}
-
-const limites: Guide = {
+const limites: GuideContent = {
   path: 'analyse/limites',
   method: L`Forme indéterminée : factoriser, simplifier ou multiplier par la quantité conjuguée. Encadrement : si $g\le f\le h$ et $g,h\to\ell$, alors $f\to\ell$. TVI : $f$ continue qui change de signe sur $[a,b]$ s'annule sur $]a,b[$.`,
   problems: [
@@ -81,31 +65,9 @@ const limites: Guide = {
       conclusion: L`L'équation a exactement trois solutions dans $[-2,2]$.`,
     },
   ],
-  generators: [{ label: 'Asymptotes', make: randomHomographic }],
 }
 
-/* ---------- Chapitre 2 : dérivation ---------- */
-
-function randomTangent(): Problem {
-  const [a, b, c] = [randNonZero(-3, 3), randInt(-5, 5), randInt(-5, 5)]
-  const x0 = randInt(-3, 3)
-  const f0 = a * x0 * x0 + b * x0 + c
-  const d0 = 2 * a * x0 + b
-  const k = f0 - d0 * x0
-  return {
-    id: 'hasard',
-    label: 'Tangente',
-    statement: L`Équation de la tangente à $f(x)=${poly([a, b, c])}$ au point d'abscisse $${x0}$.`,
-    steps: [
-      fx(L`Calcule $f'(x)$.`, `${2 * a}x+${b}`.replace('+-', '-'), L`$f'(x)=${poly([2 * a, b])}$`, { label: "$f'(x)=$" }),
-      nums(L`Calcule $f(${x0})$ et $f'(${x0})$.`, [`$f(${x0})=$`, `$f'(${x0})=$`], [f0, d0], L`$f(${x0})=${f0}$ et $f'(${x0})=${d0}$`),
-      fx(L`Tangente : $y=f'(a)(x-a)+f(a)$. Donne $y$ en fonction de $x$.`, `${d0}x+${k}`.replace('+-', '-'), L`$y=${d0}(x-${p(x0)})+${p(f0)}=${poly([d0, k])}$`, { label: '$y=$' }),
-    ],
-    conclusion: L`La tangente a pour équation $y=${poly([d0, k])}$.`,
-  }
-}
-
-const derivation: Guide = {
+const derivation: GuideContent = {
   path: 'analyse/derivation',
   method: L`$\left(\frac uv\right)'=\frac{u'v-uv'}{v^2}$ ; $(\sqrt u)'=\frac{u'}{2\sqrt u}$ ; tangente en $a$ : $y=f'(a)(x-a)+f(a)$. Le signe de $f'$ donne les variations.`,
   problems: [
@@ -164,29 +126,9 @@ const derivation: Guide = {
       conclusion: L`Volume maximal pour $x=2$ cm : $V(2)=128\ \text{cm}^3$.`,
     },
   ],
-  generators: [{ label: 'Tangente', make: randomTangent }],
 }
 
-/* ---------- Chapitre 3 : ln et exp ---------- */
-
-function randomExpEquation(): Problem {
-  const a = randNonZero(-3, 3)
-  const b = randInt(-4, 4)
-  const c = pick([2, 3, 5, 7, 10])
-  const lhs = `${a === 1 ? '' : a === -1 ? '-' : a}x${b ? (b > 0 ? `+${b}` : b) : ''}`
-  return {
-    id: 'hasard',
-    label: 'Équation exponentielle',
-    statement: L`Résoudre $e^{${lhs}}=${c}$.`,
-    steps: [
-      num(L`Applique $\ln$ : $${lhs}=\;?$`, `ln(${c})`, L`$e^X=${c}\iff X=\ln${c}$`, { hint: L`Tape ln(${c}).` }),
-      num(L`Isole $x$ (valeur exacte ou approchée).`, `(ln(${c})-${p(b)})/${p(a)}`, L`$x=\dfrac{\ln${c}${b ? (b > 0 ? `-${b}` : `+${-b}`) : ''}}{${a}}\approx${n(Math.round(((Math.log(c) - b) / a) * 1000) / 1000)}$`),
-    ],
-    conclusion: L`$x=\dfrac{\ln${c}${b ? (b > 0 ? `-${b}` : `+${-b}`) : ''}}{${a}}$.`,
-  }
-}
-
-const lnExp: Guide = {
+const lnExp: GuideContent = {
   path: 'analyse/ln-exp',
   method: L`$e^a=b\iff a=\ln b$ ($b>0$) ; $\ln$ et $\exp$ sont croissantes. $(\ln u)'=\frac{u'}u$, $(e^u)'=u'e^u$. Croissances comparées : $\frac{e^x}{x}\to+\infty$, $\frac{\ln x}{x}\to0$.`,
   problems: [
@@ -243,33 +185,9 @@ const lnExp: Guide = {
       conclusion: L`$g$ a pour minimum $0$ : $g(x)\ge0$, c'est-à-dire $\ln x\le x-1$ pour tout $x>0$.`,
     },
   ],
-  generators: [{ label: 'Équation exponentielle', make: randomExpEquation }],
 }
 
-/* ---------- Chapitre 4 : intégration ---------- */
-
-function randomIntegral(): Problem {
-  const [a, b, c] = [randInt(-3, 3) * 3, randInt(-4, 4) * 2, randInt(-5, 5)]
-  const coefs = a === 0 && b === 0 ? [3, 0, c] : [a, b, c]
-  const lo = randInt(-2, 1)
-  const hi = lo + randInt(1, 3)
-  const F = (x: number) => (coefs[0] / 3) * x ** 3 + (coefs[1] / 2) * x ** 2 + coefs[2] * x
-  const value = F(hi) - F(lo)
-  const prim = `${coefs[0] / 3}x^3+${coefs[1] / 2}x^2+${coefs[2]}x`.replace(/\+-/g, '-')
-  return {
-    id: 'hasard',
-    label: 'Intégrale',
-    statement: L`Calculer $\int_{${lo}}^{${hi}}\left(${poly(coefs)}\right)dx$.`,
-    steps: [
-      fx(L`Donne une primitive $F$ de $${poly(coefs)}$.`, prim, L`$F(x)=${poly([coefs[0] / 3, coefs[1] / 2, coefs[2], 0])}$`, { label: '$F(x)=$', upToConstant: true }),
-      nums(L`Calcule $F(${hi})$ et $F(${lo})$.`, [`$F(${hi})=$`, `$F(${lo})=$`], [F(hi), F(lo)], L`$F(${hi})=${n(F(hi))}$ et $F(${lo})=${n(F(lo))}$ (avec la primitive sans constante)`),
-      num(L`Intégrale $=F(${hi})-F(${lo})$.`, value, L`$\int_{${lo}}^{${hi}}=${n(value)}$`),
-    ],
-    conclusion: L`$\int_{${lo}}^{${hi}}\left(${poly(coefs)}\right)dx=${n(value)}$.`,
-  }
-}
-
-const integration: Guide = {
+const integration: GuideContent = {
   path: 'analyse/integration',
   method: L`$\int_a^bf=F(b)-F(a)$ avec $F'=f$. Par parties : $\int uv'=[uv]-\int u'v$. Valeur moyenne : $\frac1{b-a}\int_a^bf$. Aire entre $C_f$ et $C_g$ ($f\ge g$) : $\int(f-g)$.`,
   problems: [
@@ -326,32 +244,9 @@ const integration: Guide = {
       conclusion: L`L'aire vaut $\frac43$ unité d'aire.`,
     },
   ],
-  generators: [{ label: 'Intégrale', make: randomIntegral }],
 }
 
-/* ---------- Chapitre 5 : équations différentielles ---------- */
-
-function randomFirstOrder(): Problem {
-  const a = randNonZero(-3, 3)
-  const yp = randInt(-4, 4) // solution constante
-  const b = -a * yp
-  const y0 = yp + randNonZero(-4, 4)
-  const C = y0 - yp
-  return {
-    id: 'hasard',
-    label: "y' = ay + b",
-    statement: L`Résoudre $y'=${a === 1 ? '' : a === -1 ? '-' : a}y${b ? (b > 0 ? `+${b}` : b) : ''}$ avec $y(0)=${y0}$.`,
-    steps: [
-      num(L`Solution constante : $0=${a}k+${p(b)}$, donc $k=\;?$`, yp, L`$k=-\dfrac ba=${yp}$`),
-      qcm(L`Solutions générales :`, [L`$y=Ce^{${a}x}${plus(yp)}$`, L`$y=Ce^{${-a}x}${plus(yp)}$`, L`$y=C+e^{${a}x}$`], 0, L`$y=Ce^{${a}x}${plus(yp)}$, $C\in\mathbb R$`),
-      num(L`$y(0)=${y0}$ : donne $C$.`, C, L`$C${plus(yp)}=${y0}$ donc $C=${C}$`),
-      fx(L`Donne la solution.`, `${C}e^(${a}x)+${yp}`.replace('+-', '-'), L`$y=${C}e^{${a}x}${yp ? (yp > 0 ? `+${yp}` : yp) : ''}$`, { label: '$y(x)=$', domain: [-1, 1] }),
-    ],
-    conclusion: L`$y(x)=${C}e^{${a}x}${yp ? (yp > 0 ? `+${yp}` : yp) : ''}$.`,
-  }
-}
-
-const equationsDifferentielles: Guide = {
+const equationsDifferentielles: GuideContent = {
   path: 'analyse/equations-differentielles',
   method: L`$y'=ay$ : $y=Ce^{ax}$. $y'=ay+b$ : $y=Ce^{ax}-\frac ba$. $y''+\omega^2y=0$ : $y=A\cos\omega x+B\sin\omega x$. La condition initiale fixe les constantes.`,
   problems: [
@@ -411,34 +306,9 @@ const equationsDifferentielles: Guide = {
       conclusion: L`$k=\dfrac{\ln(7/3)}{10}\approx0{,}0847$ par minute.`,
     },
   ],
-  generators: [{ label: "y' = ay + b", make: randomFirstOrder }],
 }
 
-/* ---------- Chapitre 6 : étude de fonctions et convexité ---------- */
-
-function randomCubic(): Problem {
-  let r1 = randInt(-3, 3)
-  let r2 = randInt(-3, 3)
-  while ((r1 + r2) % 2 !== 0 || r1 === r2) r2 = randInt(-3, 3)
-  if (r1 > r2) [r1, r2] = [r2, r1]
-  const b = (-3 * (r1 + r2)) / 2
-  const c = 3 * r1 * r2
-  const f = (x: number) => x ** 3 + b * x * x + c * x
-  return {
-    id: 'hasard',
-    label: 'Variations',
-    statement: L`Étudier les variations de $f(x)=${poly([1, b, c, 0])}$.`,
-    steps: [
-      fx(L`Calcule $f'(x)$.`, `3x^2+${2 * b}x+${c}`.replace(/\+-/g, '-'), L`$f'(x)=${poly([3, 2 * b, c])}=3(x-${p(r1)})(x-${p(r2)})$`, { label: "$f'(x)=$" }),
-      nums(L`Racines de $f'$ ?`, ['', ''], [r1, r2], L`$x=${r1}$ et $x=${r2}$`, { unordered: true }),
-      qcm(L`$f'$ est positive à l'extérieur des racines. Donc $f$…`, [L`a un maximum local en $${r1}$ et un minimum local en $${r2}$`, L`a un minimum local en $${r1}$ et un maximum local en $${r2}$`, 'est croissante sur ℝ'], 0, L`$f$ croît, décroît sur $[${r1},${r2}]$, puis croît.`),
-      nums(L`Calcule $f(${r1})$ et $f(${r2})$.`, [`$f(${r1})=$`, `$f(${r2})=$`], [f(r1), f(r2)], L`Maximum local $f(${r1})=${n(f(r1))}$, minimum local $f(${r2})=${n(f(r2))}$.`),
-    ],
-    conclusion: L`$f$ est croissante sur $]-\infty,${r1}]$, décroissante sur $[${r1},${r2}]$, croissante sur $[${r2},+\infty[$.`,
-  }
-}
-
-const etudeFonctions: Guide = {
+const etudeFonctions: GuideContent = {
   path: 'analyse/etude-fonctions',
   method: L`$f''\ge0$ : $f$ convexe (au-dessus de ses tangentes) ; $f''\le0$ : concave. Asymptote oblique $y=ax+b$ si $f(x)-(ax+b)\to0$.`,
   problems: [
@@ -497,7 +367,6 @@ const etudeFonctions: Guide = {
       conclusion: L`$\dfrac{a+b}2\ge\sqrt{ab}$ : la moyenne arithmétique dépasse la moyenne géométrique.`,
     },
   ],
-  generators: [{ label: 'Variations', make: randomCubic }],
 }
 
-export const ANALYSE: Guide[] = [limites, derivation, lnExp, integration, equationsDifferentielles, etudeFonctions]
+export const ANALYSE: GuideContent[] = [limites, derivation, lnExp, integration, equationsDifferentielles, etudeFonctions]

@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
+import { GUIDED_PATHS } from '../catalog'
+import { GUIDE_CONTENT } from '../Guided/content'
+import { guidedJson } from '../Guided/content/export'
 import { compile, evalNumber, parse, toTex } from '../Guided/expr'
-import { GUIDE_LIST } from '../Guided/guides'
+import { GENERATORS } from '../Guided/generators'
+
+/** Sources du site (hors tests), lues comme texte par Vite. */
+const SOURCES = import.meta.glob(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}', '!/src/**/__tests__/**'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+}) as Record<string, string>
 import { checkExpr, checkNumbers, expected, type Problem } from '../Guided/types'
 
 describe('lecteur d’expressions', () => {
@@ -71,20 +81,43 @@ function checkProblem(p: Problem) {
   }
 }
 
+describe('contenu hors du site', () => {
+  it('backend/app/data/guided_exercises.json est à jour (sinon : npm run export:guided)', async () => {
+    // Lecture directe du fichier (il est hors du dossier du frontend, que Vite n'importe pas)
+    const fs = await import(/* @vite-ignore */ ['node', 'fs'].join(':'))
+    const file = new URL('../../../../../backend/app/data/guided_exercises.json', import.meta.url)
+    expect(fs.readFileSync(file, 'utf-8')).toBe(guidedJson())
+  })
+
+  it("aucun fichier du site n'importe le contenu des exercices (il resterait en clair dans /assets)", () => {
+    expect(Object.keys(SOURCES).length).toBeGreaterThan(50)
+    const offenders = Object.entries(SOURCES)
+      .filter(([file]) => !file.includes('/Guided/content/'))
+      .filter(([, text]) => /from ['"][^'"]*(Guided\/content|\.\/content|\.\.\/content)['"/]/.test(text))
+      .map(([file]) => file)
+    expect(offenders).toEqual([])
+  })
+
+  it('chaque chapitre du catalogue a son contenu, et chaque générateur un chapitre', () => {
+    expect(GUIDE_CONTENT.map((g) => g.path).sort()).toEqual([...GUIDED_PATHS].sort())
+    for (const path of Object.keys(GENERATORS)) expect(GUIDED_PATHS).toContain(path)
+  })
+})
+
 describe('exercices guidés', () => {
   it('chemins uniques', () => {
-    const paths = GUIDE_LIST.map((g) => g.path)
+    const paths = GUIDE_CONTENT.map((g) => g.path)
     expect(new Set(paths).size).toBe(paths.length)
   })
 
-  for (const g of GUIDE_LIST) {
+  for (const g of GUIDE_CONTENT) {
     describe(g.path, () => {
       it('exercices du cours cohérents', () => {
         const ids = g.problems.map((p) => p.id)
         expect(new Set(ids).size).toBe(ids.length)
         g.problems.forEach(checkProblem)
       })
-      for (const gen of g.generators ?? []) {
+      for (const gen of GENERATORS[g.path] ?? []) {
         it(`générateur « ${gen.label} »`, () => {
           for (let i = 0; i < 300; i++) {
             const p = gen.make()

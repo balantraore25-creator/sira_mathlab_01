@@ -1,13 +1,11 @@
 """Liens « Revoir la méthode pas à pas » vers les steppers (données pures, sans base)."""
 
 import re
-from pathlib import Path
 
 import pytest
 
 from scripts.data.arithmetique_terminale_c.course import MODULES, TUTORIALS, validate
 from scripts.data.tutorial_links import (
-    GUIDED,
     KNOWN_TUTORIALS,
     add_tutorial_lines,
     exercise_key,
@@ -21,7 +19,6 @@ COURSES = [
     "arithmetique_terminale_c",
     "geometrie_terminale_c",
 ]
-GUIDES_DIR = Path(__file__).resolve().parents[2] / "frontend/src/features/tutorials/Guided/guides"
 
 EXERCISES = """EXERCICE 1 · Niveau facile
 Énoncé : calculer 2 + 2.
@@ -121,20 +118,4 @@ def test_every_exercise_of_the_four_courses_has_a_button(name):
                 assert "\nTutoriel : " in block, f"{lesson['title']} : {block.splitlines()[0]}"
 
 
-@pytest.mark.skipif(not GUIDES_DIR.exists(), reason="frontend absent (image de l'API seule)")
-def test_guided_links_open_an_exercise_that_exists_in_the_frontend():
-    """Chaque « chapitre?ex=… » des cours correspond à un exercice des fichiers Guided/guides/*.ts."""
-    ids: dict[str, set[str]] = {}
-    for source in GUIDES_DIR.glob("*.ts"):
-        text = source.read_text(encoding="utf-8")
-        for block in re.split(r"\n(?=const \w+: Guide = \{)", text)[1:]:
-            path = re.search(r"path: '([^']+)'", block).group(1)
-            ids[path] = set(re.findall(r"\n      id: '([^']+)'", block))
-    assert set(ids) == set(GUIDED)
-    for name in COURSES:
-        course = __import__(f"scripts.data.{name}.course", fromlist=["TUTORIALS"])
-        for links in course.TUTORIALS.values():
-            for link in links.values():
-                if "?ex=" in link:
-                    path, exercise = link.split("?ex=")
-                    assert exercise in ids[path], link
+# La correspondance lien -> exercice servi par l'API est vérifiée dans test_content_protection.py

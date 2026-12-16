@@ -24,6 +24,7 @@ from app.routes import (
     site,
     studio,
     subscriptions,
+    tutorials,
     users,
 )
 
@@ -44,6 +45,7 @@ ROUTERS = [
     gamification,
     studio,
     site,
+    tutorials,
     health,
 ]
 

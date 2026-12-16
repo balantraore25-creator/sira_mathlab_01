@@ -273,11 +273,16 @@ après deux erreurs, réponse proposée après trois. La plupart des chapitres p
 | `arithmetique/numeration` | Arithmétique | Numération et changements de base |
 
 - Code : `frontend/src/features/tutorials/Guided/` : lecteur d'expressions `expr.ts` (sans `eval`), vérification
-  `types.ts`, page `GuidedPage.tsx`, exercices `guides/<cours>.ts`. Les réponses attendues s'écrivent comme l'élève les
-  taperait ; le test `__tests__/guided.test.ts` vérifie qu'elles sont toutes lisibles et acceptées, et lance chaque
-  générateur 300 fois.
-- Ajouter un chapitre : un `Guide` dans `guides/<cours>.ts`, une entrée « Exercices guidés » dans `catalog.ts`, une
-  ligne dans `GUIDED` (`backend/scripts/data/tutorial_links.py`) et dans le `GUIDED_CHAPTERS` du cours.
+  `types.ts`, page `GuidedPage.tsx`, exercices du cours `content/<cours>.ts`, exercices au hasard
+  `generators/<cours>.ts`. Les réponses attendues s'écrivent comme l'élève les taperait ; le test
+  `__tests__/guided.test.ts` vérifie qu'elles sont toutes lisibles et acceptées, et lance chaque générateur 300 fois.
+- **Le contenu n'est pas dans les fichiers du site** : `content/` n'est importé par aucune page (un test le vérifie).
+  `npm run export:guided` l'écrit dans `backend/app/data/guided_exercises.json`, que l'API sert aux comptes connectés
+  (`GET /api/tutorials/guided/<chemin>`). **Après toute modification d'un fichier `content/*.ts`, relance
+  `npm run export:guided` et commite le JSON** (sinon `npm test` échoue).
+- Ajouter un chapitre : un `GuideContent` dans `content/<cours>.ts` (et éventuellement un générateur dans
+  `generators/<cours>.ts`), une entrée « Exercices guidés » dans `catalog.ts`, `npm run export:guided`, puis une ligne
+  dans `GUIDED` (`backend/scripts/data/tutorial_links.py`) et dans le `GUIDED_CHAPTERS` du cours.
 
 ### Bouton « Revoir la méthode pas à pas » dans les exercices
 
@@ -293,6 +298,21 @@ barre d'outils insère la ligne.
   appliquée à la création du cours et contrôlée par `validate()` et `tests/test_tutorial_links.py`.
   Pour un cours déjà en base : `docker compose exec api python -m scripts.add_tutorial_links --dry-run`, puis sans
   `--dry-run` (sans risque à relancer ; les exercices qui ont déjà une ligne « Tutoriel : » ne changent pas).
+
+## Protection du contenu contre l'aspiration et l'entraînement d'IA
+
+| Mesure | Où | Effet |
+|---|---|---|
+| `robots.txt` | `frontend/public/robots.txt` | Refuse l'accès aux robots d'entraînement (GPTBot, ClaudeBot, CCBot, Google-Extended, Applebot-Extended, Bytespider…). Googlebot et les moteurs de recherche gardent les pages publiques. |
+| Déclaration TDMRep (W3C) | en-tête `tdm-reservation: 1` (Caddy) et `/.well-known/tdmrep.json` | Réserve les droits de fouille de textes et de données (directive (UE) 2019/790, art. 4), que l'AI Act impose de respecter aux fournisseurs de modèles. |
+| Blocage des robots d'IA | `frontend/Caddyfile` (`@aibots`) | Réponse 403 aux robots qui ignorent `robots.txt` (sauf sur `robots.txt` et `tdmrep.json`). Un robot qui ment sur son nom passe : c'est un complément. |
+| Contenu derrière la connexion | API | Leçons : inscrits seulement. Exercices guidés : servis par `GET /api/tutorials/guided/<chemin>` aux comptes connectés, absents des fichiers publics `/assets`. |
+| Limite de lecture par compte | `app/core/rate_limit.py` (`read_content`) | Leçons et exercices guidés confondus : au plus `CONTENT_READ_LIMIT` (120) lectures par `CONTENT_READ_WINDOW_SECONDS` (3 600 s) et par élève ; au-delà, réponse 429 et ligne « Limite de lecture dépassée : compte … » dans les logs. Formateurs et administrateurs ne sont pas limités. |
+
+Repérer les comptes suspects : `docker compose logs api | grep "Limite de lecture dépassée"`.
+Ajuster la limite : `CONTENT_READ_LIMIT` et `CONTENT_READ_WINDOW_SECONDS` dans `.env`, puis `docker compose up -d api`.
+Restent en clair dans les fichiers du site : le code des steppers (méthodes de calcul) et quelques paramètres
+d'exercices des steppers de nombres complexes.
 
 ## Gamification
 

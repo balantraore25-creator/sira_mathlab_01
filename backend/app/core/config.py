@@ -83,6 +83,11 @@ class Settings(BaseSettings):
     LOGIN_RATE_LIMIT: int = 5
     LOGIN_RATE_WINDOW_SECONDS: int = 300
 
+    # Lecture du contenu par compte (contre l'aspiration automatique, voir rate_limit.user_rate_limit) :
+    # leçons et exercices guidés confondus, élèves seulement (formateurs et administrateurs exemptés).
+    CONTENT_READ_LIMIT: int = 120
+    CONTENT_READ_WINDOW_SECONDS: int = 3600
+
     model_config = SettingsConfigDict(
         env_file=BASE_DIR / ".env",
         extra="ignore",

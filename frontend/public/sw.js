@@ -3,7 +3,7 @@
 const VERSION = "v1"
 const STATIC = `static-${VERSION}`
 const DATA = `data-${VERSION}`
-const CACHEABLE_API = /^\/api\/(courses|modules|lessons|site\/(settings|ads|blog|testimonials))(\/|$)/
+const CACHEABLE_API = /^\/api\/(courses|modules|lessons|tutorials\/guided|site\/(settings|ads|blog|testimonials))(\/|$)/
 
 self.addEventListener("install", () => self.skipWaiting())
 

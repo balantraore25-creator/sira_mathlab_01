@@ -1,5 +1,7 @@
 /**
  * Exercices guidés : un exercice du cours découpé en étapes que l'élève calcule, chacune vérifiée.
+ * Le contenu (content/*.ts) n'est pas inclus dans le site : il est servi par l'API aux comptes connectés.
+ * Seuls ce fichier, le lecteur d'expressions et les générateurs d'exercices au hasard sont dans le navigateur.
  * Les textes sont en LaTeX entre $…$ (rendus comme dans les leçons). Données pures.
  *
  * Les réponses attendues s'écrivent comme l'élève les taperait (« ln(7/3)/10 », « -7/(x-3)^2 ») :
@@ -46,13 +48,16 @@ export interface Generator {
   make: () => Problem
 }
 
-/** Un chapitre : son intitulé et son cours sont dans catalog.ts (lus aussi par la page de leçon). */
-export interface Guide {
+/**
+ * Contenu d'un chapitre : les exercices du cours, servis par l'API (GET /api/tutorials/guided/<chemin>)
+ * à partir de backend/app/data/guided_exercises.json, lui-même produit depuis content/*.ts.
+ * L'intitulé et le cours du chapitre sont dans catalog.ts (lus aussi par la page de leçon).
+ */
+export interface GuideContent {
   path: string
   /** rappel de méthode affiché au-dessus de l'énoncé */
   method?: string
   problems: Problem[]
-  generators?: Generator[]
 }
 
 /* ---------- Constructeurs (rendent les données lisibles) ---------- */

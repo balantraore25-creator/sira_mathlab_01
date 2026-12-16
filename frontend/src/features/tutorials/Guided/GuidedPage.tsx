@@ -1,12 +1,15 @@
 import { useState, type ReactNode } from 'react'
-import { Alert, Box, Button, Card, Field, Heading, HStack, Input, Stack, Text } from '@chakra-ui/react'
+import { Alert, Box, Button, Card, Field, Heading, HStack, Input, Spinner, Stack, Text } from '@chakra-ui/react'
 import { useLocation, useSearchParams } from 'react-router-dom'
 import { MathText } from '../../lessons/components/RichContent'
 import { TUTORIAL_LIST } from '../catalog'
 import { BackLink } from '../Congruence/components/BackLink'
 import { evalNumber, parse, toTex } from './expr'
-import { GUIDES } from './guides'
-import { checkExpr, checkNumbers, type Guide, type Problem, type Step, type Verdict } from './types'
+import { getErrorMessage } from '../../../app/api/errors'
+import { GUIDED_PATHS } from '../catalog'
+import { useGetGuideQuery } from '../tutorialsApi'
+import { GENERATORS } from './generators'
+import { checkExpr, checkNumbers, type GuideContent, type Problem, type Step, type Verdict } from './types'
 
 /** Ce que le lecteur a compris de la saisie (aide à repérer une parenthèse oubliée). */
 function Preview({ text, vars }: { text: string; vars: string[] }) {
@@ -203,8 +206,9 @@ function Steps({ problem, onNext }: { problem: Problem; onNext?: () => void }) {
   )
 }
 
-function GuideView({ guide }: { guide: Guide }) {
+function GuideView({ guide }: { guide: GuideContent }) {
   const info = TUTORIAL_LIST.find((t) => t.path === guide.path)
+  const generators = GENERATORS[guide.path] ?? []
   const [params, setParams] = useSearchParams()
   const id = params.get('ex')
   const [random, setRandom] = useState<Problem | null>(null)
@@ -222,7 +226,7 @@ function GuideView({ guide }: { guide: Guide }) {
     setRandom(make())
     setRun((r) => r + 1)
   }
-  const next = index >= 0 && index + 1 < guide.problems.length ? () => choose(guide.problems[index + 1]) : guide.generators?.length ? () => generate(guide.generators![0].make) : undefined
+  const next = index >= 0 && index + 1 < guide.problems.length ? () => choose(guide.problems[index + 1]) : generators.length ? () => generate(generators[0].make) : undefined
 
   return (
     <Stack gap="4">
@@ -239,7 +243,7 @@ function GuideView({ guide }: { guide: Guide }) {
             {p.label}
           </Button>
         ))}
-        {guide.generators?.map((g) => (
+        {generators.map((g) => (
           <Button key={g.label} size="xs" variant={random && random.label === g.label ? 'solid' : 'outline'} onClick={() => generate(g.make)}>
             🎲 {g.label}
           </Button>
@@ -279,8 +283,9 @@ function GuideView({ guide }: { guide: Guide }) {
 export default function GuidedPage() {
   const { pathname } = useLocation()
   const path = decodeURIComponent(pathname).replace(/^.*?\/tutoriels\//, '').replace(/\/$/, '')
-  const guide = GUIDES[path]
-  if (!guide) {
+  const known = GUIDED_PATHS.includes(path)
+  const { data, error, isLoading, refetch } = useGetGuideQuery(path, { skip: !known })
+  if (!known) {
     return (
       <Stack gap="4">
         <BackLink />
@@ -288,5 +293,33 @@ export default function GuidedPage() {
       </Stack>
     )
   }
-  return <GuideView key={path} guide={guide} />
+  if (isLoading) {
+    return (
+      <Stack gap="4" align="start">
+        <BackLink />
+        <HStack gap="2">
+          <Spinner size="sm" />
+          <Text>Chargement des exercices…</Text>
+        </HStack>
+      </Stack>
+    )
+  }
+  if (error || !data) {
+    return (
+      <Stack gap="4" align="start">
+        <BackLink />
+        <Alert.Root status="error">
+          <Alert.Indicator />
+          <Alert.Content>
+            <Alert.Title>Impossible de charger les exercices</Alert.Title>
+            <Alert.Description>{getErrorMessage(error)}</Alert.Description>
+          </Alert.Content>
+        </Alert.Root>
+        <Button size="sm" variant="outline" onClick={() => refetch()}>
+          Réessayer
+        </Button>
+      </Stack>
+    )
+  }
+  return <GuideView key={path} guide={data} />
 }
